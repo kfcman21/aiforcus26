@@ -33,6 +33,7 @@ dist/
 
 Write-Host "[3/4] 변경 사항 커밋 및 GitHub 푸시 중..." -ForegroundColor Cyan
 Set-Location $StageDir
+git config user.email "17187295+kfcman21@users.noreply.github.com"
 git add -A
 git commit -m $CommitMessage
 git push origin main
