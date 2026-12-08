@@ -246,6 +246,57 @@ export default async function handler(req, res) {
     }
 
     // ------------------------------------------------------------------------
+    // 액션 9-1: 학생 제출물 수정 (AES-256-GCM 암호화된 새 본문으로 갱신)
+    // ------------------------------------------------------------------------
+    if (action === 'updateStudentWork') {
+      const { classroomId, submissionId, encryptedPayload } = body;
+      const subListKey = `${KEY_PREFIX}:submissions:${classroomId}`;
+      const rawList = (await redisCommand(['LRANGE', subListKey, '0', '-1'])) || [];
+      const items = rawList.map(safeParse).filter(Boolean);
+
+      const targetIndex = items.findIndex((item) => item.id === submissionId);
+      if (targetIndex === -1) {
+        return res.status(404).json({ error: '수정할 제출물을 찾을 수 없습니다.' });
+      }
+
+      items[targetIndex] = {
+        ...items[targetIndex],
+        encrypted_payload: encryptedPayload,
+        updated_at: new Date().toISOString(),
+      };
+
+      await redisCommand([
+        'LSET',
+        subListKey,
+        String(targetIndex),
+        JSON.stringify(items[targetIndex]),
+      ]);
+
+      return res.status(200).json({ submission: items[targetIndex] });
+    }
+
+    // ------------------------------------------------------------------------
+    // 액션 9-2: 학생 제출물 삭제 (마커 치환 후 LREM으로 안전 제거)
+    // ------------------------------------------------------------------------
+    if (action === 'deleteStudentWork') {
+      const { classroomId, submissionId } = body;
+      const subListKey = `${KEY_PREFIX}:submissions:${classroomId}`;
+      const rawList = (await redisCommand(['LRANGE', subListKey, '0', '-1'])) || [];
+      const items = rawList.map(safeParse).filter(Boolean);
+
+      const targetIndex = items.findIndex((item) => item.id === submissionId);
+      if (targetIndex === -1) {
+        return res.status(404).json({ error: '삭제할 제출물을 찾을 수 없습니다.' });
+      }
+
+      const deleteMarker = `__DELETED__${submissionId}`;
+      await redisCommand(['LSET', subListKey, String(targetIndex), deleteMarker]);
+      await redisCommand(['LREM', subListKey, '1', deleteMarker]);
+
+      return res.status(200).json({ ok: true });
+    }
+
+    // ------------------------------------------------------------------------
     // 액션 10: 공용 운영 성과 대시보드 수치 조회 (모든 방문자 열람 가능)
     // ------------------------------------------------------------------------
     if (action === 'getResultsData') {

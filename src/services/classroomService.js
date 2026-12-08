@@ -542,6 +542,101 @@ export async function saveTeacherFeedback(classroomId, submissionId, feedbackTex
   return true;
 }
 
+/**
+ * 9-1. 학생 제출물 수정 (교사 또는 본인 번호 학생)
+ * - 수정된 제목·내용·성찰도 저장 전 반드시 AES-256-GCM 암호화를 적용합니다.
+ */
+export async function updateStudentWork({
+  classroomId,
+  submissionId,
+  title,
+  content,
+  reflection,
+}) {
+  if (!String(content || '').trim()) {
+    throw new Error('활동 내용은 비워둘 수 없습니다.');
+  }
+
+  const encryptedPayload = await encryptData({
+    title: String(title || '활동 제출물').trim(),
+    content: String(content).trim(),
+    reflection: String(reflection || '').trim(),
+  });
+
+  const mode = await detectBackendMode();
+
+  if (mode === 'upstash') {
+    await upstashApiRequest({
+      action: 'updateStudentWork',
+      classroomId,
+      submissionId,
+      encryptedPayload,
+    });
+    return true;
+  }
+
+  if (mode === 'supabase') {
+    await supabaseRequest(`submissions?id=eq.${encodeURIComponent(submissionId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        encrypted_payload: encryptedPayload,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+    return true;
+  }
+
+  const submissions = readLocalTable('submissions').map((s) =>
+    s.id === submissionId
+      ? {
+          ...s,
+          encrypted_payload: encryptedPayload,
+          updated_at: new Date().toISOString(),
+        }
+      : s
+  );
+  writeLocalTable('submissions', submissions);
+  return true;
+}
+
+/**
+ * 9-2. 학생 제출물 삭제 (교사 또는 본인 번호 학생)
+ */
+export async function deleteStudentWork({ classroomId, submissionId }) {
+  const mode = await detectBackendMode();
+
+  if (mode === 'upstash') {
+    await upstashApiRequest({
+      action: 'deleteStudentWork',
+      classroomId,
+      submissionId,
+    });
+    return true;
+  }
+
+  if (mode === 'supabase') {
+    await supabaseRequest(`submissions?id=eq.${encodeURIComponent(submissionId)}`, {
+      method: 'DELETE',
+    });
+    return true;
+  }
+
+  const submissions = readLocalTable('submissions').filter(
+    (s) => s.id !== submissionId
+  );
+  writeLocalTable('submissions', submissions);
+  return true;
+}
+
+/**
+ * 9-3. 학생용: 현재 입장한 학급에서 내 출석 번호로 제출한 결과물만 조회·복호화
+ */
+export async function getStudentOwnSubmissions(classroomId, studentNumber) {
+  const all = await getClassroomSubmissions(classroomId);
+  const targetNum = Number(studentNumber);
+  return all.filter((item) => Number(item.studentNumber) === targetNum);
+}
+
 // ============================================================================
 // 10. 운영 성과 대시보드 수치 Upstash Redis 공용 동기화 API
 // ============================================================================

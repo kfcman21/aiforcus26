@@ -14,6 +14,9 @@ import {
   Database,
   RefreshCw,
   MessageSquare,
+  Pencil,
+  Trash2,
+  X,
 } from 'lucide-react';
 import {
   detectBackendMode,
@@ -26,6 +29,9 @@ import {
   submitStudentWork,
   getClassroomSubmissions,
   saveTeacherFeedback,
+  updateStudentWork,
+  deleteStudentWork,
+  getStudentOwnSubmissions,
 } from '../services/classroomService';
 
 // 교사가 활동별 학급을 개설할 때 선택할 수 있는 활동 목록
@@ -48,9 +54,9 @@ const PLATFORM_OPTIONS = [
 ];
 
 /**
- * 교사 회원가입 · 활동별 학급 개설 · 학생(참여 코드 + 번호) 참여 포털 컴포넌트
- * - 교사만 아이디·비밀번호 회원가입/로그인 (PBKDF2 해싱 + AES-256-GCM 암호화)
- * - 학생은 개인정보 없이 [6자리 학급 참여 코드 + 번호]만으로 활동 제출
+ * 교사 회원가입 · 활동별 학급 개설 · 학생(참여 코드 + 번호) 참여 및 결과물 수정/삭제 포털 컴포넌트
+ * - 교사 운영실: 회원가입/로그인, 활동별 학급 개설, 학생 번호별 제출물 수정·삭제·피드백 저장
+ * - 학생 참여실: 이름 없이 [6자리 코드 + 출석 번호]로 입장, 제출 및 본인 결과물 수정·삭제, 교사 피드백 확인
  */
 export default function ClassroomPortal({ onTeacherAuthChange }) {
   // 상단 역할 전환 탭: 'teacher' | 'student'
@@ -82,13 +88,29 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
   const [feedbackDrafts, setFeedbackDrafts] = useState({});
   const [teacherMessage, setTeacherMessage] = useState('');
 
-  // ---------- 학생 참여(코드 + 번호) 상태 ----------
+  // 교사용 결과물 인라인 수정 상태
+  const [teacherEditingId, setTeacherEditingId] = useState(null);
+  const [teacherEditForm, setTeacherEditForm] = useState({
+    title: '',
+    content: '',
+    reflection: '',
+  });
+
+  // ---------- 학생 참여(코드 + 번호) 및 내 결과물 관리 상태 ----------
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [studentNumberInput, setStudentNumberInput] = useState('');
   const [joinedClass, setJoinedClass] = useState(null);
   const [studentError, setStudentError] = useState('');
   const [studentSuccess, setStudentSuccess] = useState('');
   const [studentWorkForm, setStudentWorkForm] = useState({
+    title: '',
+    content: '',
+    reflection: '',
+  });
+  const [mySubmissions, setMySubmissions] = useState([]);
+  // 학생용 결과물 인라인 수정 상태
+  const [studentEditingId, setStudentEditingId] = useState(null);
+  const [studentEditForm, setStudentEditForm] = useState({
     title: '',
     content: '',
     reflection: '',
@@ -114,7 +136,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     }
   };
 
-  // 선택된 학급이 바뀔 때마다 해당 학급의 학생 제출물(복호화) 불러오기
+  // 교사용: 선택된 학급의 전체 학생 제출물(복호화) 불러오기
   const loadSubmissions = async (classroomId) => {
     if (!classroomId) return;
     try {
@@ -130,9 +152,21 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     }
   };
 
+  // 학생용: 현재 학급에서 내 번호로 제출한 결과물만 불러오기
+  const loadMySubmissions = async (classroomId, studentNum) => {
+    if (!classroomId || !studentNum) return;
+    try {
+      const mine = await getStudentOwnSubmissions(classroomId, studentNum);
+      setMySubmissions(mine);
+    } catch (err) {
+      setStudentError(err.message);
+    }
+  };
+
   useEffect(() => {
     if (selectedClass?.id) {
       loadSubmissions(selectedClass.id);
+      setTeacherEditingId(null);
     }
   }, [selectedClass?.id]);
 
@@ -211,6 +245,53 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     await loadSubmissions(selectedClass.id);
   };
 
+  // 교사용: 학생 결과물 수정 시작
+  const startTeacherEdit = (sub) => {
+    setTeacherEditingId(sub.id);
+    setTeacherEditForm({
+      title: sub.title || '',
+      content: sub.content || '',
+      reflection: sub.reflection || '',
+    });
+  };
+
+  // 교사용: 학생 결과물 수정 저장 (AES-256-GCM 재암호화)
+  const handleTeacherSaveEdit = async (submissionId) => {
+    if (!selectedClass?.id) return;
+    try {
+      await updateStudentWork({
+        classroomId: selectedClass.id,
+        submissionId,
+        ...teacherEditForm,
+      });
+      setTeacherEditingId(null);
+      setTeacherMessage('학생 결과물이 안전하게 수정(암호화) 저장되었습니다.');
+      await loadSubmissions(selectedClass.id);
+    } catch (err) {
+      setTeacherMessage(`수정 오류: ${err.message}`);
+    }
+  };
+
+  // 교사용: 학생 결과물 삭제 (확인 후 안전 삭제)
+  const handleTeacherDeleteSubmission = async (sub) => {
+    if (!selectedClass?.id) return;
+    const confirmed = window.confirm(
+      `${sub.studentNumber}번 학생의 제출물 "${sub.title}"을(를) 정말 삭제하시겠습니까?\n삭제된 결과물은 복구할 수 없습니다.`
+    );
+    if (!confirmed) return;
+
+    try {
+      await deleteStudentWork({
+        classroomId: selectedClass.id,
+        submissionId: sub.id,
+      });
+      setTeacherMessage(`${sub.studentNumber}번 학생의 제출물이 삭제되었습니다.`);
+      await loadSubmissions(selectedClass.id);
+    } catch (err) {
+      setTeacherMessage(`삭제 오류: ${err.message}`);
+    }
+  };
+
   // 학생: 참여 코드 + 번호로 입장
   const handleStudentJoin = async (e) => {
     e.preventDefault();
@@ -224,6 +305,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     try {
       const cls = await findClassroomByJoinCode(joinCodeInput);
       setJoinedClass(cls);
+      await loadMySubmissions(cls.id, num);
     } catch (err) {
       setStudentError(err.message);
     }
@@ -244,6 +326,56 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
         `${joinedClass.class_name} ${studentNumberInput}번 학생의 활동 내용이 암호화되어 안전하게 제출되었습니다!`
       );
       setStudentWorkForm({ title: '', content: '', reflection: '' });
+      await loadMySubmissions(joinedClass.id, Number(studentNumberInput));
+    } catch (err) {
+      setStudentError(err.message);
+    }
+  };
+
+  // 학생용: 내 결과물 수정 시작
+  const startStudentEdit = (sub) => {
+    setStudentEditingId(sub.id);
+    setStudentEditForm({
+      title: sub.title || '',
+      content: sub.content || '',
+      reflection: sub.reflection || '',
+    });
+    setStudentError('');
+    setStudentSuccess('');
+  };
+
+  // 학생용: 내 결과물 수정 저장
+  const handleStudentSaveEdit = async (submissionId) => {
+    if (!joinedClass?.id) return;
+    try {
+      await updateStudentWork({
+        classroomId: joinedClass.id,
+        submissionId,
+        ...studentEditForm,
+      });
+      setStudentEditingId(null);
+      setStudentSuccess('내 결과물이 안전하게 수정되었습니다!');
+      await loadMySubmissions(joinedClass.id, Number(studentNumberInput));
+    } catch (err) {
+      setStudentError(err.message);
+    }
+  };
+
+  // 학생용: 내 결과물 삭제
+  const handleStudentDelete = async (sub) => {
+    if (!joinedClass?.id) return;
+    const confirmed = window.confirm(
+      `내가 제출한 "${sub.title}" 결과물을 정말 삭제할까요?`
+    );
+    if (!confirmed) return;
+
+    try {
+      await deleteStudentWork({
+        classroomId: joinedClass.id,
+        submissionId: sub.id,
+      });
+      setStudentSuccess('선택한 결과물이 삭제되었습니다.');
+      await loadMySubmissions(joinedClass.id, Number(studentNumberInput));
     } catch (err) {
       setStudentError(err.message);
     }
@@ -284,9 +416,9 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
               활동별 학급 개설 &amp; 참여 코드·번호 간편 입장
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              교사는 아이디·비밀번호로 안전하게 회원가입 후 활동별 학급을 개설할 수 있으며,
-              학생은 <strong>개인정보(이름) 입력 없이 6자리 참여 코드와 번호만</strong>으로
-              활동에 참여할 수 있습니다.
+              교사는 아이디·비밀번호로 안전하게 회원가입 후 활동별 학급을 개설·관리할 수 있으며,
+              학생은 <strong>개인정보(이름) 없이 6자리 참여 코드와 번호만</strong>으로 결과물을
+              제출·수정·삭제할 수 있습니다.
             </p>
           </div>
 
@@ -325,17 +457,16 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
           <p>
             <strong>강력한 보안 및 암호화 적용:</strong> 교사 비밀번호는{' '}
             <code>PBKDF2-SHA256 (100,000회 + 랜덤 Salt)</code>로 단방향 해싱되며, 교사 프로필과
-            학생 제출 내용은 저장·전송 전 <code>AES-256-GCM</code>으로 암호화됩니다.
+            학생 제출·수정 결과물은 저장·전송 전 <code>AES-256-GCM</code>으로 암호화됩니다.
           </p>
         </div>
 
         {/* =========================================================
-            모드 A: 교사 운영실 (회원가입 / 로그인 / 활동별 학급 개설)
+            모드 A: 교사 운영실 (회원가입 / 로그인 / 학급 개설 / 제출물 수정·삭제)
            ========================================================= */}
         {portalRole === 'teacher' && (
           <div>
             {!teacher ? (
-              /* 비로그인 상태: 교사 로그인 / 회원가입 카드 */
               <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                 <div className="flex gap-2 rounded-xl bg-slate-100 p-1">
                   <button
@@ -382,7 +513,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                       onChange={(e) =>
                         setAuthForm((prev) => ({ ...prev, username: e.target.value }))
                       }
-                      placeholder="예: maker_teacher"
+                      placeholder="예: munbaek_ai"
                       className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:border-emerald-500 focus:outline-none"
                     />
                   </div>
@@ -456,9 +587,8 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                 </form>
               </div>
             ) : (
-              /* 로그인 완료 상태: 활동별 학급 개설 + 개설 학급/제출물 관리 대시보드 */
+              /* 로그인 완료 상태: 활동별 학급 개설 + 제출물 조회/수정/삭제 대시보드 */
               <div className="space-y-6">
-                {/* 로그인 교사 상단 바 */}
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
                   <div>
                     <p className="text-xs font-bold text-emerald-700">{teacher.schoolName}</p>
@@ -505,7 +635,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                           onChange={(e) =>
                             setClassForm((prev) => ({ ...prev, className: e.target.value }))
                           }
-                          placeholder="예: 5학년 2반 (프로젝트 주간)"
+                          placeholder="예: 5학년 2반 (AI 프로젝트 주간)"
                           className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
@@ -568,7 +698,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                     </form>
                   </div>
 
-                  {/* 우측(7칸): 개설된 학급 목록 & 학생 번호별 제출물 확인 */}
+                  {/* 우측(7칸): 개설된 학급 목록 & 학생 번호별 제출물(수정/삭제/피드백) */}
                   <div className="space-y-5 lg:col-span-7">
                     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                       <h3 className="text-lg font-extrabold text-slate-900">
@@ -646,7 +776,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                       )}
                     </div>
 
-                    {/* 선택한 학급의 학생 번호별 제출물 */}
+                    {/* 선택한 학급의 학생 번호별 제출물 관리 (수정 · 삭제 · 피드백) */}
                     {selectedClass && (
                       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                         <div className="flex items-center justify-between">
@@ -655,7 +785,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                               [{selectedClass.class_name}] 학생 번호별 제출 현황 ({submissions.length}건)
                             </h4>
                             <p className="text-xs text-slate-500">
-                              암호화된 제출물이 자동으로 복호화되어 표시됩니다.
+                              암호화된 제출물이 자동 복호화되며, 교사가 직접 수정·삭제·피드백할 수 있습니다.
                             </p>
                           </div>
                           <button
@@ -676,56 +806,146 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                           </p>
                         ) : (
                           <div className="mt-4 space-y-3">
-                            {submissions.map((sub) => (
-                              <div
-                                key={sub.id}
-                                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
-                              >
-                                <div className="flex items-center justify-between">
-                                  <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold text-white">
-                                    {sub.studentNumber}번 학생
-                                  </span>
-                                  <span className="text-[11px] text-slate-400">
-                                    {new Date(sub.submittedAt).toLocaleString('ko-KR')}
-                                  </span>
-                                </div>
-                                <p className="mt-2 text-sm font-extrabold text-slate-900">
-                                  {sub.title}
-                                </p>
-                                <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">
-                                  {sub.content}
-                                </p>
-                                {sub.reflection && (
-                                  <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs text-emerald-900">
-                                    <strong>성찰 · 다짐:</strong> {sub.reflection}
-                                  </p>
-                                )}
+                            {submissions.map((sub) => {
+                              const isEditing = teacherEditingId === sub.id;
+                              return (
+                                <div
+                                  key={sub.id}
+                                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2">
+                                      <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold text-white">
+                                        {sub.studentNumber}번 학생
+                                      </span>
+                                      <span className="text-[11px] text-slate-400">
+                                        {new Date(sub.submittedAt).toLocaleString('ko-KR')}
+                                      </span>
+                                    </div>
 
-                                {/* 교사 한줄 피드백 입력 */}
-                                <div className="mt-3 flex gap-2">
-                                  <input
-                                    type="text"
-                                    value={feedbackDrafts[sub.id] || ''}
-                                    onChange={(e) =>
-                                      setFeedbackDrafts((prev) => ({
-                                        ...prev,
-                                        [sub.id]: e.target.value,
-                                      }))
-                                    }
-                                    placeholder="교사 격려·개선 피드백 입력 (암호화 저장)"
-                                    className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSaveFeedback(sub.id)}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
-                                  >
-                                    <MessageSquare className="h-3.5 w-3.5" />
-                                    저장
-                                  </button>
+                                    {/* 교사용 결과물 수정 / 삭제 버튼 */}
+                                    {!isEditing && (
+                                      <div className="flex items-center gap-1.5">
+                                        <button
+                                          type="button"
+                                          onClick={() => startTeacherEdit(sub)}
+                                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:border-indigo-400 hover:text-indigo-700"
+                                        >
+                                          <Pencil className="h-3 w-3" />
+                                          수정
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleTeacherDeleteSubmission(sub)}
+                                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
+                                        >
+                                          <Trash2 className="h-3 w-3" />
+                                          삭제
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {isEditing ? (
+                                    /* 교사 인라인 수정 폼 */
+                                    <div className="mt-3 space-y-2.5 rounded-xl border border-indigo-200 bg-white p-3.5">
+                                      <input
+                                        type="text"
+                                        value={teacherEditForm.title}
+                                        onChange={(e) =>
+                                          setTeacherEditForm((prev) => ({
+                                            ...prev,
+                                            title: e.target.value,
+                                          }))
+                                        }
+                                        placeholder="활동 제목"
+                                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold focus:border-indigo-500 focus:outline-none"
+                                      />
+                                      <textarea
+                                        rows={3}
+                                        value={teacherEditForm.content}
+                                        onChange={(e) =>
+                                          setTeacherEditForm((prev) => ({
+                                            ...prev,
+                                            content: e.target.value,
+                                          }))
+                                        }
+                                        placeholder="활동 내용"
+                                        className="w-full rounded-lg border border-slate-300 p-2.5 text-xs focus:border-indigo-500 focus:outline-none"
+                                      />
+                                      <input
+                                        type="text"
+                                        value={teacherEditForm.reflection}
+                                        onChange={(e) =>
+                                          setTeacherEditForm((prev) => ({
+                                            ...prev,
+                                            reflection: e.target.value,
+                                          }))
+                                        }
+                                        placeholder="성찰 · 다짐 (선택)"
+                                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                                      />
+                                      <div className="flex justify-end gap-2">
+                                        <button
+                                          type="button"
+                                          onClick={() => setTeacherEditingId(null)}
+                                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                                        >
+                                          <X className="h-3.5 w-3.5" />
+                                          취소
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleTeacherSaveEdit(sub.id)}
+                                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                                        >
+                                          <Check className="h-3.5 w-3.5" />
+                                          수정 저장
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <p className="mt-2 text-sm font-extrabold text-slate-900">
+                                        {sub.title}
+                                      </p>
+                                      <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">
+                                        {sub.content}
+                                      </p>
+                                      {sub.reflection && (
+                                        <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs text-emerald-900">
+                                          <strong>성찰 · 다짐:</strong> {sub.reflection}
+                                        </p>
+                                      )}
+                                    </>
+                                  )}
+
+                                  {/* 교사 한줄 피드백 입력 */}
+                                  <div className="mt-3 flex gap-2">
+                                    <input
+                                      type="text"
+                                      value={feedbackDrafts[sub.id] || ''}
+                                      onChange={(e) =>
+                                        setFeedbackDrafts((prev) => ({
+                                          ...prev,
+                                          [sub.id]: e.target.value,
+                                        }))
+                                      }
+                                      placeholder="교사 격려·개선 피드백 입력 (암호화 저장)"
+                                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSaveFeedback(sub.id)}
+                                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+                                    >
+                                      <MessageSquare className="h-3.5 w-3.5" />
+                                      저장
+                                    </button>
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         )}
                       </div>
@@ -738,7 +958,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
         )}
 
         {/* =========================================================
-            모드 B: 학생 참여실 (회원가입 없음 · 참여 코드 + 번호만 입력)
+            모드 B: 학생 참여실 (코드 + 번호 입장 · 제출 · 본인 결과물 수정/삭제)
            ========================================================= */}
         {portalRole === 'student' && (
           <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
@@ -799,7 +1019,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                 </form>
               </div>
             ) : (
-              /* 학생 입장 완료: 활동 제출 화면 */
+              /* 학생 입장 완료: 새 활동 제출 + 본인 제출 내역 수정·삭제 */
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                   <div>
@@ -822,6 +1042,8 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                     type="button"
                     onClick={() => {
                       setJoinedClass(null);
+                      setMySubmissions([]);
+                      setStudentEditingId(null);
                       setStudentSuccess('');
                     }}
                     className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
@@ -830,6 +1052,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                   </button>
                 </div>
 
+                {/* 새 활동 결과 제출 폼 */}
                 <form onSubmit={handleStudentSubmit} className="mt-5 space-y-4">
                   <div>
                     <label className="block text-xs font-extrabold text-slate-700">
@@ -895,6 +1118,148 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                     암호화하여 선생님 학급으로 제출하기
                   </button>
                 </form>
+
+                {/* 학생 본인 제출 내역 (수정 · 삭제 · 교사 피드백 확인) */}
+                <div className="mt-8 border-t border-slate-200 pt-6">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-extrabold text-slate-900">
+                      내가 제출한 결과물 ({studentNumberInput}번 · {mySubmissions.length}건)
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        loadMySubmissions(joinedClass.id, Number(studentNumberInput))
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      새로고침
+                    </button>
+                  </div>
+
+                  {mySubmissions.length === 0 ? (
+                    <p className="mt-3 rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">
+                      아직 제출한 결과물이 없습니다. 위에서 작성해 제출하면 이곳에서 수정하거나
+                      선생님 피드백을 확인할 수 있어요.
+                    </p>
+                  ) : (
+                    <div className="mt-3 space-y-3">
+                      {mySubmissions.map((sub) => {
+                        const isEditing = studentEditingId === sub.id;
+                        return (
+                          <div
+                            key={sub.id}
+                            className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-semibold text-slate-400">
+                                {new Date(sub.submittedAt).toLocaleString('ko-KR')}
+                              </span>
+                              {!isEditing && (
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => startStudentEdit(sub)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:border-emerald-400 hover:text-emerald-700"
+                                  >
+                                    <Pencil className="h-3 w-3" />
+                                    수정
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStudentDelete(sub)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-600 hover:text-white"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                    삭제
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+
+                            {isEditing ? (
+                              <div className="mt-3 space-y-2.5 rounded-xl border border-emerald-200 bg-white p-3.5">
+                                <input
+                                  type="text"
+                                  value={studentEditForm.title}
+                                  onChange={(e) =>
+                                    setStudentEditForm((prev) => ({
+                                      ...prev,
+                                      title: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="활동 제목"
+                                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold focus:border-emerald-500 focus:outline-none"
+                                />
+                                <textarea
+                                  rows={3}
+                                  value={studentEditForm.content}
+                                  onChange={(e) =>
+                                    setStudentEditForm((prev) => ({
+                                      ...prev,
+                                      content: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="활동 내용"
+                                  className="w-full rounded-lg border border-slate-300 p-2.5 text-xs focus:border-emerald-500 focus:outline-none"
+                                />
+                                <input
+                                  type="text"
+                                  value={studentEditForm.reflection}
+                                  onChange={(e) =>
+                                    setStudentEditForm((prev) => ({
+                                      ...prev,
+                                      reflection: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="성찰 · 다짐"
+                                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
+                                />
+                                <div className="flex justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setStudentEditingId(null)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                    취소
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStudentSaveEdit(sub.id)}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                                  >
+                                    <Check className="h-3.5 w-3.5" />
+                                    수정 완료
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <>
+                                <p className="mt-1.5 text-sm font-extrabold text-slate-900">
+                                  {sub.title}
+                                </p>
+                                <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">
+                                  {sub.content}
+                                </p>
+                                {sub.reflection && (
+                                  <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs text-emerald-900">
+                                    <strong>내 성찰:</strong> {sub.reflection}
+                                  </p>
+                                )}
+                                {sub.feedback && (
+                                  <p className="mt-2 rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs text-indigo-950">
+                                    <strong>👩‍🏫 선생님 피드백:</strong> {sub.feedback}
+                                  </p>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
