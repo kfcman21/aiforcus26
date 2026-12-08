@@ -220,7 +220,7 @@ export default function CurriculumSteps({ onSelectWorksheet }) {
               SDGs 17개 지속가능발전목표 × 학교·마을 문제 탐색기
             </h3>
             <p className="mt-1 text-sm text-slate-500">
-              목표 번호를 클릭하면 우리 학교·마을에서 AI 메이커로 해결할 수 있는 프로젝트 주제를 볼 수 있습니다.
+              목표 번호를 클릭하면 우리 학교·마을에서 AI 중점학교 프로젝트로 해결할 수 있는 주제를 볼 수 있습니다.
             </p>
           </div>
         </div>

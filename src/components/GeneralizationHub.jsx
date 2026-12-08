@@ -23,8 +23,8 @@ export default function GeneralizationHub() {
 
   const modeDetails = {
     lowcost: {
-      title: '저비용 · 무료 SW 적용 모델 (교구가 부족한 학교 추천)',
-      subtitle: '태블릿과 무료 웹 도구만으로 1~2단계 및 소프트웨어 시제품 중심 운영',
+      title: 'AI 중점학교 SW 중심 모델 (교구가 부족한 학교 추천)',
+      subtitle: '태블릿과 무료 AI 웹 도구만으로 1~2단계 및 소프트웨어 시제품 중심 운영',
       cost: '추가 예산 0원 (기존 학교 태블릿·크롬북 활용)',
       steps: [
         '1단계(문제 인식): SDGs 17 탐색 + kfcman.link/scibot 가상 시뮬레이션 측정 + 활동지 1',
@@ -34,14 +34,14 @@ export default function GeneralizationHub() {
       ],
     },
     full: {
-      title: '메이커 교구 결합 Full 모델 (거점센터·대여 교구 활용)',
+      title: 'AI 중점학교 피지컬 AI Full 모델 (교구 보유·대여교)',
       subtitle: 'AI 모델과 피지컬 컴퓨팅 보드·센서·로봇을 완전 연동한 실물 시제품 제작',
-      cost: '본교 교구 활용 또는 메이커거점센터 무료 교구 대여 신청',
+      cost: '본교 교구 활용 또는 AI 중점학교 교구 대여 신청',
       steps: [
         '1단계(문제 인식): SciBot 실물 브리지 센서 측정(온도·빛·소리·거리) + 현장 관찰 데이터 수집',
         '2단계(솔루션 설계): kfcman.link/cpm 좌표·로봇 협동 알고리즘 설계 + 입출력 회로 설계도',
         '3단계(제작·실행): Teachable Machine + 엔트리/피지컬 보드·햄스터S·포니봇 연동 실물 시제품 제작·개선',
-        '4단계(발표·공유): 실물 작동 부스 시연 + AI 메이커 크리에이터 동아리 심화 + 11월 성과 공유회 전시',
+        '4단계(발표·공유): 실물 작동 부스 시연 + AI 중점학교 동아리 심화 + 11월 성과 공유회 전시',
       ],
     },
   };
@@ -157,18 +157,18 @@ export default function GeneralizationHub() {
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
               <Users className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 text-lg font-extrabold text-slate-900">교구 · 인적 지원 네트워크</h3>
+            <h3 className="mt-4 text-lg font-extrabold text-slate-900">AI 중점학교 교구 · 인적 지원 네트워크</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              본교 <strong>메이커거점센터 피지컬 교구 대여</strong>를 지원하며,{' '}
               <strong>남부 AI 중점학교 교원학습공동체</strong>를 중심으로 수업 공개와 상호
-              컨설팅을 통해 현장 확산을 이끕니다.
+              컨설팅을 주도하며, 본교 미래체험실의 <strong>피지컬 AI 교구 대여</strong>를 통해
+              관내 학교의 AI 교육 확산을 지원합니다.
             </p>
             <div className="mt-4 flex flex-wrap gap-1.5">
               <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">
-                #메이커교구대여
+                #남부AI중점학교
               </span>
               <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">
-                #남부AI중점학교
+                #피지컬AI교구대여
               </span>
               <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">
                 #수업공개컨설팅

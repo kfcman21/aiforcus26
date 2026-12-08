@@ -57,7 +57,7 @@ export default function HeroAndOverview() {
         <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-indigo-500/25 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* 서울문백초등학교 공식 로고 배지 + 지정학교 배지 모음 */}
+          {/* 서울문백초등학교 공식 로고 배지 + AI 중점학교 핵심 배지 모음 */}
           <div className="mb-6 flex flex-wrap items-center gap-2.5">
             <div className="inline-flex items-center rounded-xl bg-white px-3.5 py-1.5 shadow-md">
               <img
@@ -66,11 +66,11 @@ export default function HeroAndOverview() {
                 className="h-7 w-auto object-contain sm:h-8"
               />
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200">
-              <Sparkles className="h-3.5 w-3.5" />
-              메이커거점센터 (2021~2025)
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-300/70 bg-indigo-500/35 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+              AI 중점학교
             </span>
-            <span className="inline-flex items-center rounded-full border border-indigo-400/40 bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-200">
+            <span className="inline-flex items-center rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200">
               AI·IoT 선도학교 (2023~2025)
             </span>
             <span className="inline-flex items-center rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-200">
@@ -83,21 +83,21 @@ export default function HeroAndOverview() {
 
           {/* 메인 타이틀 */}
           <div className="max-w-4xl">
-            <p className="text-sm font-bold tracking-wider text-emerald-300 sm:text-base">
-              SDGs 실천 학교 특색 프로젝트
+            <p className="text-sm font-bold tracking-wider text-indigo-300 sm:text-base">
+              서울문백초등학교 AI 중점학교 · SDGs 실천 특색 프로젝트
             </p>
             <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-              AI 메이커로 만드는
-              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-indigo-300 bg-clip-text text-transparent">
+              AI 중점학교가 만드는
+              <span className="bg-gradient-to-r from-indigo-300 via-sky-200 to-emerald-300 bg-clip-text text-transparent">
                 {' '}지속가능한 미래학교
               </span>
             </h1>
             <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
               AI를 단순히 배우는 대상에서{' '}
               <strong className="font-semibold text-white">실생활 문제를 해결하는 도구</strong>로
-              전환합니다. 4~6학년 학생들이 지속가능발전목표(SDGs)를 주제로 학교와 마을의 실제
-              환경·에너지 문제를 발견하고, 데이터·AI·피지컬 컴퓨팅 메이킹으로 직접 해법을
-              만들어가는 4단계 10차시 프로젝트형 학습 모델입니다.
+              전환하는 서울문백초등학교 AI 중점학교 핵심 모델입니다. 4~6학년 학생들이
+              지속가능발전목표(SDGs)를 주제로 학교와 마을의 실제 환경·에너지 문제를 발견하고,
+              데이터·AI 알고리즘·피지컬 컴퓨팅 융합으로 직접 해법을 만들어갑니다.
             </p>
           </div>
 
@@ -146,11 +146,11 @@ export default function HeroAndOverview() {
             01. 프로그램 선정 배경
           </span>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            도구 활용을 넘어, 실생활 문제 해결형 AI 메이커 교육으로
+            도구 활용을 넘어, AI 중점학교 실생활 문제 해결 교육으로
           </h2>
           <p className="mt-2 text-slate-600">
-            본교가 수년간 축적해 온 메이커·AI·혁신학교 역량을 2022 개정 교육과정과 결합하여
-            학생 주도 SDGs 실천 프로젝트로 발전시켰습니다.
+            서울문백초등학교가 축적해 온 AI·IoT 선도학교, 미래체험실, 혁신학교 역량을 2022 개정
+            교육과정과 결합하여 AI 중점학교 대표 SDGs 실천 프로젝트로 발전시켰습니다.
           </p>
         </div>
 

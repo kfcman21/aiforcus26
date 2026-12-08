@@ -155,7 +155,7 @@ export default function PhysicalAndEthicsHub() {
               </h3>
               <p className="mt-1.5 text-sm text-slate-600">
                 Teachable Machine 데이터 수집부터 시제품 발표까지, 학생들이 실제 교실 딜레마를
-                토의하고 아래 체크리스트를 직접 점검하며 윤리적 AI 메이커로 성장합니다.
+                토의하고 아래 체크리스트를 직접 점검하며 윤리적 AI 중점학교 인재로 성장합니다.
               </p>
             </div>
 

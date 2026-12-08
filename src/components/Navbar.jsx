@@ -33,13 +33,13 @@ export default function Navbar() {
           />
           <div className="hidden h-7 w-px bg-slate-200 sm:block" />
           <div className="hidden leading-tight sm:block">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-              <Leaf className="h-3 w-3" />
-              <span>SDGs 실천 프로젝트</span>
+            <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-700">
               <Cpu className="h-3 w-3 text-indigo-600" />
+              <span>AI 중점학교</span>
+              <Leaf className="h-3 w-3 text-emerald-600" />
             </div>
             <span className="text-xs font-extrabold tracking-tight text-slate-800">
-              AI 메이커 미래학교
+              SDGs 지속가능 미래학교
             </span>
           </div>
         </a>

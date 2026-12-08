@@ -31,10 +31,10 @@ import {
 // 교사가 활동별 학급을 개설할 때 선택할 수 있는 활동 목록
 const ACTIVITY_OPTIONS = [
   '1단계: SDGs 문제 발견 카드 (관찰·설문·SciBot)',
-  '2단계: AI 메이커 설계도 (순차·반복·선택 알고리즘)',
+  '2단계: AI 문제해결 설계도 (순차·반복·선택 알고리즘)',
   '3단계: 제작·개선 기록지 (Teachable Machine·엔트리)',
   '4단계: 발표 및 성찰지 (동료 평가·SDGs 다짐)',
-  '피지컬 연계: kfcman.link/robot · scibot · cpm · ponybot',
+  '피지컬 AI 연계: kfcman.link/robot · scibot · cpm · ponybot',
   'AI 윤리 · 사회정서학습(SEL) 실천 활동',
 ];
 

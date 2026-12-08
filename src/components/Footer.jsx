@@ -22,12 +22,12 @@ export default function Footer() {
               <div className="flex items-center gap-1.5">
                 <Leaf className="h-4 w-4 text-emerald-400" />
                 <span className="font-extrabold">
-                  서울문백초등학교 · SDGs 실천 &apos;AI 메이커로 만드는 지속가능한 미래학교&apos;
+                  서울문백초등학교 AI 중점학교 · SDGs 실천 지속가능한 미래학교
                 </span>
               </div>
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
-              메이커거점센터 · AI·IoT 선도학교 · 혁신학교 연계 4단계 10차시 프로젝트형 학습 웹 플랫폼
+              AI 중점학교 · AI·IoT 선도학교 · 혁신학교 연계 4단계 10차시 AI 융합 프로젝트 웹 플랫폼
             </p>
           </div>
 

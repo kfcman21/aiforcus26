@@ -52,7 +52,7 @@ const EMPTY_SHEETS = {
 
 // 초보자·수업 시연용 예시 채우기 데이터 (스마트 분리수거함 사례)
 const SAMPLE_SHEETS = {
-  teamName: '5학년 2반 에코메이커 모둠 (실명 미기재)',
+  teamName: '5학년 2반 AI에코 모둠 (실명 미기재)',
   sheet1: {
     sdgGoal: 'SDG 12 (지속가능한 소비와 생산)',
     observation: '점심시간 후 복도 분리수거함을 관찰하니 플라스틱과 캔, 일반 쓰레기가 섞여 버려지는 경우가 많았음.',
@@ -116,7 +116,7 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab }) {
     collab: 3,
     presentation: 3,
   });
-  const [rubricGroupName, setRubricGroupName] = useState('5학년 2반 에코메이커 모둠');
+  const [rubricGroupName, setRubricGroupName] = useState('5학년 2반 AI에코 모둠');
 
   // 활동지 내용이 바뀔 때마다 브라우저에 자동 저장
   useEffect(() => {
@@ -216,7 +216,7 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab }) {
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <p>
             <strong>개인정보 보호 안내:</strong> 활동지에는 학생 실명·전화번호 등 민감한
-            개인정보를 입력하지 말고 <strong>학반과 모둠명(예: 5-2 에코메이커 모둠)</strong>만
+            개인정보를 입력하지 말고 <strong>학반과 모둠명(예: 5-2 AI에코 모둠)</strong>만
             작성해 주세요. 입력 내용은 외부 서버에 전송되지 않고 이 기기 브라우저에만 저장됩니다.
           </p>
         </div>
@@ -258,13 +258,13 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab }) {
                     alt="서울문백초등학교 로고"
                     className="h-7 w-auto object-contain"
                   />
-                  <span className="text-xs font-bold text-emerald-700">
-                    SDGs 실천 &apos;AI 메이커로 만드는 지속가능한 미래학교&apos;
+                  <span className="text-xs font-bold text-indigo-700">
+                    서울문백초등학교 AI 중점학교 · SDGs 실천 지속가능한 미래학교
                   </span>
                 </div>
                 <h3 className="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
                   {currentTab === 'sheet1' && '[활동지 1] SDGs 문제 발견 카드 (1단계 · 2차시)'}
-                  {currentTab === 'sheet2' && '[활동지 2] AI 메이커 설계도 (2단계 · 2차시)'}
+                  {currentTab === 'sheet2' && '[활동지 2] AI 문제해결 설계도 (2단계 · 2차시)'}
                   {currentTab === 'sheet3' && '[활동지 3] 제작 · 개선 기록지 (3단계 · 4차시)'}
                   {currentTab === 'sheet4' && '[활동지 4] 발표 및 성찰지 (4단계 · 2차시)'}
                 </h3>
@@ -277,7 +277,7 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab }) {
                   type="text"
                   value={sheets.teamName}
                   onChange={(e) => setSheets((prev) => ({ ...prev, teamName: e.target.value }))}
-                  placeholder="예: 5학년 2반 에코메이커 모둠"
+                  placeholder="예: 5학년 2반 AI에코 모둠"
                   className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-emerald-500 focus:outline-none"
                 />
               </div>
@@ -366,7 +366,7 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab }) {
                 </div>
                 <div>
                   <label className="block text-xs font-extrabold text-slate-700">
-                    2. AI 메이커 해결 아이디어
+                    2. AI 문제해결 아이디어
                   </label>
                   <textarea
                     rows={3}

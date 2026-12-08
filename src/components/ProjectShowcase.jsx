@@ -127,7 +127,7 @@ export default function ProjectShowcase() {
           07. 주요 작품 인터랙티브 체험관
         </span>
         <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-          학생들이 만든 대표 AI 메이커 작품 3종 직접 체험하기
+          서울문백 AI 중점학교 대표 작품 3종 직접 체험하기
         </h2>
         <p className="mt-2 text-slate-600">
           모둠 프로젝트 작품 10점 중 성과 공유회(11월) 대표 전시작 3종의 작동 원리를
