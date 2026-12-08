@@ -19,6 +19,7 @@ import {
   generateJoinCode,
   generateSafeId,
 } from '../utils/cryptoSecurity';
+import { DEFAULT_PORTAL_CLASSROOMS } from '../data/projectData';
 
 const SUPABASE_URL = (import.meta.env && import.meta.env.VITE_SUPABASE_URL) || '';
 const SUPABASE_ANON_KEY = (import.meta.env && import.meta.env.VITE_SUPABASE_ANON_KEY) || '';
@@ -762,14 +763,15 @@ export async function resetSharedResultsData(teacherSession) {
 // ============================================================================
 
 /**
- * 학급 배열과 총 제출 건수를 바탕으로 주제별·플랫폼별 분포 통계를 계산합니다.
+ * 학급 배열(실시간 개설 + 서울문백초 기본 운영 현황)을 합산해 주제별·플랫폼별 통계를 계산합니다.
  */
-function buildOverviewStats(sanitizedClassrooms) {
+function buildOverviewStats(liveClassrooms) {
+  const combined = [...liveClassrooms, ...DEFAULT_PORTAL_CLASSROOMS];
   const activityCounts = {};
   const platformCounts = {};
   let totalSubmissions = 0;
 
-  sanitizedClassrooms.forEach((cls) => {
+  combined.forEach((cls) => {
     totalSubmissions += Number(cls.submissionCount || 0);
     const act = cls.activityType || '기타 활동';
     const plat = cls.linkedPlatform || '기본 도구';
@@ -778,8 +780,9 @@ function buildOverviewStats(sanitizedClassrooms) {
   });
 
   return {
-    totalClassrooms: sanitizedClassrooms.length,
-    openClassrooms: sanitizedClassrooms.filter((c) => c.isOpen).length,
+    totalClassrooms: combined.length,
+    liveClassroomsCount: liveClassrooms.length,
+    openClassrooms: combined.filter((c) => c.isOpen).length,
     totalSubmissions,
     activityCountTypes: Object.keys(activityCounts).length,
     platformCountTypes: Object.keys(platformCounts).length,
@@ -789,7 +792,7 @@ function buildOverviewStats(sanitizedClassrooms) {
     platformBreakdown: Object.entries(platformCounts)
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count),
-    recentClassrooms: sanitizedClassrooms.slice(0, 6),
+    recentClassrooms: combined.slice(0, 6),
   };
 }
 

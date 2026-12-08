@@ -624,3 +624,72 @@ export const DEFAULT_RESULTS_DATA = {
   efficacyPost: 89.5,
   satisfaction: 93.2,
 };
+
+/**
+ * 11. 서울문백초등학교 AI 중점학교 학급운영실 기본 현황 데이터
+ * - 로그인 없이 방문하는 학부모·교원·심사위원에게 2026년 현재 운영 중인
+ *   6대 활동 주제별 학급 현황을 기본으로 보여주고,
+ *   Upstash Redis에 실시간으로 새로 개설·제출되는 데이터와 자동 합산됩니다.
+ */
+export const DEFAULT_PORTAL_CLASSROOMS = [
+  {
+    id: 'base-munbaek-1',
+    className: '4학년 3반 (공개수업 · SDGs)',
+    activityType: '1단계: SDGs 문제 발견 카드 (관찰·설문·SciBot)',
+    linkedPlatform: 'kfcman.link/scibot (센서 측정·그래프)',
+    isOpen: true,
+    createdAt: '2026-06-09T09:00:00.000Z',
+    submissionCount: 22,
+    isDefaultSeed: true,
+  },
+  {
+    id: 'base-munbaek-2',
+    className: '5학년 1반 (알고리즘 아이디어 설계)',
+    activityType: '2단계: AI 문제해결 설계도 (순차·반복·선택 알고리즘)',
+    linkedPlatform: 'sen스쿨 연계 서울시교육청 AI 서비스',
+    isOpen: true,
+    createdAt: '2026-07-07T09:00:00.000Z',
+    submissionCount: 24,
+    isDefaultSeed: true,
+  },
+  {
+    id: 'base-munbaek-3',
+    className: '5학년 2반 (AI 시제품 제작·개선)',
+    activityType: '3단계: 제작·개선 기록지 (Teachable Machine·엔트리)',
+    linkedPlatform: 'Teachable Machine + 엔트리 AI 블록',
+    isOpen: true,
+    createdAt: '2026-09-11T09:00:00.000Z',
+    submissionCount: 25,
+    isDefaultSeed: true,
+  },
+  {
+    id: 'base-munbaek-4',
+    className: '6학년 1반 (성과 공유 · 성찰)',
+    activityType: '4단계: 발표 및 성찰지 (동료 평가·SDGs 다짐)',
+    linkedPlatform: 'kfcman.link/robot (햄스터S 웹 코딩)',
+    isOpen: true,
+    createdAt: '2026-10-06T09:00:00.000Z',
+    submissionCount: 21,
+    isDefaultSeed: true,
+  },
+  {
+    id: 'base-munbaek-5',
+    className: 'AI 중점학교 로봇캠프반 (포니봇)',
+    activityType: '피지컬 AI 연계: kfcman.link/robot · scibot · cpm · ponybot',
+    linkedPlatform: 'kfcman.link/ponybot (포니봇 피지컬 AI)',
+    isOpen: true,
+    createdAt: '2026-11-15T09:00:00.000Z',
+    submissionCount: 28,
+    isDefaultSeed: true,
+  },
+  {
+    id: 'base-munbaek-6',
+    className: '6학년 2반 (AI 정보윤리 · SEL)',
+    activityType: 'AI 윤리 · 사회정서학습(SEL) 실천 활동',
+    linkedPlatform: 'kfcman.link/cpm (좌표·라쿤봇 스마트팩토리)',
+    isOpen: false,
+    createdAt: '2026-06-15T09:00:00.000Z',
+    submissionCount: 23,
+    isDefaultSeed: true,
+  },
+];

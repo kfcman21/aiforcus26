@@ -72,6 +72,9 @@ export default function PublicPortalOverview({ overview, loading, onRefresh }) {
               <Activity className="h-3.5 w-3.5" />
               학급운영실 실시간 전체 현황 (로그인 없이 열람 가능)
             </span>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+              서울문백초 기본 6학급 + 실시간 신규 {stats.liveClassroomsCount || 0}학급 합산
+            </span>
           </div>
           <p className="mt-1.5 text-xs text-slate-500">
             서울문백 AI 중점학교 학급운영실에서 개설된 활동 학급, 학생 참여 규모, 주제별·도구별
