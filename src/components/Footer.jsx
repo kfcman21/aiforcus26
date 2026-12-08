@@ -1,0 +1,40 @@
+import React from 'react';
+import { ShieldCheck, Leaf } from 'lucide-react';
+
+/**
+ * 하단 푸터(Footer) 컴포넌트
+ * - 프로젝트 출처 및 개인정보 보호 안내(브라우저 로컬 저장 원칙)를 표시합니다.
+ */
+export default function Footer() {
+  return (
+    <footer className="no-print border-t border-slate-200 bg-slate-900 py-10 text-slate-300">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div>
+            <div className="flex items-center gap-2 text-white">
+              <Leaf className="h-5 w-5 text-emerald-400" />
+              <span className="font-extrabold">
+                SDGs 실천 &apos;AI 메이커로 만드는 지속가능한 미래학교&apos;
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              메이커거점센터 · AI·IoT 선도학교 · 혁신학교 연계 4단계 10차시 프로젝트형 학습 웹 플랫폼
+            </p>
+          </div>
+
+          {/* 보안 및 개인정보 보호 안내 배지 */}
+          <div className="flex items-start gap-2.5 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-xs text-slate-300">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <div>
+              <p className="font-bold text-white">개인정보 보호 원칙 준수</p>
+              <p className="mt-0.5 text-slate-400">
+                활동지 및 성과 입력 데이터는 외부 서버로 전송되지 않으며, 현재 기기 브라우저에만
+                안전하게 저장됩니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

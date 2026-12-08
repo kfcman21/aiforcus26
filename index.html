@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SDGs 실천 'AI 메이커로 만드는 지속가능한 미래학교'</title>
+    <meta
+      name="description"
+      content="SDGs(지속가능발전목표)를 주제로 알고리즘(순차·반복·선택), 피지컬 컴퓨팅, AI 윤리 및 사회정서학습(SEL)을 연계한 4단계 10차시 미래학교 프로젝트 웹 플랫폼"
+    />
+    <!-- 한국어 가독성이 뛰어난 Pretendard 웹폰트 불러오기 -->
+    <link
+      rel="stylesheet"
+      as="style"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <!-- Tailwind CSS CDN (별도 대용량 빌드 패키지 없이 빠르고 안정적으로 스타일 적용) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'sans-serif'],
+            },
+            colors: {
+              eco: {
+                50: '#ecfdf5',
+                100: '#d1fae5',
+                500: '#10b981',
+                600: '#059669',
+                700: '#047857',
+              },
+              future: {
+                50: '#eef2ff',
+                100: '#e0e7ff',
+                500: '#6366f1',
+                600: '#4f46e5',
+                700: '#4338ca',
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+    <!-- React 앱이 화면에 그려지는 뿌리(Root) 영역입니다. -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
