@@ -518,31 +518,31 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
             </p>
           </div>
 
-          {/* 역할 전환 탭 버튼 */}
-          <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+          {/* 역할 전환 탭 버튼 (모바일 반반 2열 풀너비 터치 최적화) */}
+          <div className="grid w-full grid-cols-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm lg:inline-flex lg:w-auto">
             <button
               type="button"
               onClick={() => setPortalRole('teacher')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition sm:px-4 sm:text-sm ${
                 portalRole === 'teacher'
                   ? 'bg-slate-900 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Users className="h-4 w-4" />
-              교사 운영실 (회원가입 · 개설)
+              <Users className="h-4 w-4 shrink-0" />
+              <span className="truncate">교사 운영실</span>
             </button>
             <button
               type="button"
               onClick={() => setPortalRole('student')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition sm:px-4 sm:text-sm ${
                 portalRole === 'student'
                   ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <KeyRound className="h-4 w-4" />
-              학생 참여실 (코드 · 번호 입장)
+              <KeyRound className="h-4 w-4 shrink-0" />
+              <span className="truncate">학생 참여실</span>
             </button>
           </div>
         </div>
@@ -1042,8 +1042,8 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                                     </>
                                   )}
 
-                                  {/* 교사 한줄 피드백 입력 */}
-                                  <div className="mt-3 flex gap-2">
+                                  {/* 교사 한줄 피드백 입력 (모바일 좁은 화면 줄바꿈 대응) */}
+                                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                                     <input
                                       type="text"
                                       value={feedbackDrafts[sub.id] || ''}
@@ -1054,15 +1054,15 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                                         }))
                                       }
                                       placeholder="교사 격려·개선 피드백 입력 (암호화 저장)"
-                                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
                                     />
                                     <button
                                       type="button"
                                       onClick={() => handleSaveFeedback(sub.id)}
-                                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+                                      className="inline-flex shrink-0 items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700"
                                     >
                                       <MessageSquare className="h-3.5 w-3.5" />
-                                      저장
+                                      피드백 저장
                                     </button>
                                   </div>
                                 </div>

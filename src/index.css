@@ -1,7 +1,35 @@
-/* 부드러운 스크롤 이동 설정 */
-html {
+/* 부드러운 스크롤 및 모바일 가로 넘침 방지 */
+html,
+body {
   scroll-behavior: smooth;
+  overflow-x: hidden;
   font-family: 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 모바일 터치 반응성 개선 및 앵커 스크롤 시 상단 고정 헤더 여백 확보 */
+button,
+a {
+  touch-action: manipulation;
+}
+
+section[id],
+div[id='top'] {
+  scroll-margin-top: 72px;
+}
+
+/* 모바일 가로 스와이프 탭 영역에서 스크롤바를 깔끔하게 숨김 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 모바일 하단 안전 영역(아이폰·안드로이드 제스처 바) 대응 */
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 /* ================================

@@ -51,7 +51,7 @@ export default function HeroAndOverview() {
       {/* =========================================================
           1. 히어로 배너 섹션 (프로젝트 비전 & 핵심 수치)
          ========================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 py-16 text-white sm:py-24">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 py-12 text-white sm:py-24">
         {/* 은은한 배경 장식 원형 그라데이션 */}
         <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-indigo-500/25 blur-3xl" />
@@ -86,7 +86,7 @@ export default function HeroAndOverview() {
             <p className="text-sm font-bold tracking-wider text-indigo-300 sm:text-base">
               서울문백초등학교 AI 중점학교 · SDGs 실천 특색 프로젝트
             </p>
-            <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight sm:text-5xl">
               AI 중점학교가 만드는
               <span className="bg-gradient-to-r from-indigo-300 via-sky-200 to-emerald-300 bg-clip-text text-transparent">
                 {' '}지속가능한 미래학교
@@ -101,20 +101,20 @@ export default function HeroAndOverview() {
             </p>
           </div>
 
-          {/* 바로가기 행동 버튼 */}
-          <div className="no-print mt-8 flex flex-wrap gap-3">
+          {/* 바로가기 행동 버튼 (모바일 터치 최적화) */}
+          <div className="no-print mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
             <a
-              href="#diagram"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+              href="#classroom-portal"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 sm:w-auto"
             >
-              학교 특색 사업 운영 도식 보기
+              교사 · 학생 학급운영실 바로가기
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
-              href="#overview"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+              href="#diagram"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 sm:w-auto"
             >
-              프로그램 선정 배경 및 개요
+              학교 특색 사업 운영 도식 보기
             </a>
           </div>
 

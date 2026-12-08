@@ -258,8 +258,8 @@ export default function PhysicalAndEthicsHub() {
             </p>
           </div>
 
-          {/* 5대 역량 탭 선택 버튼 */}
-          <div className="mt-6 flex flex-wrap gap-2">
+          {/* 5대 역량 탭 선택 버튼 (모바일 가로 스와이프 지원) */}
+          <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">
             {SEL_COMPETENCIES.map((sel) => {
               const isSelected = sel.id === activeSelId;
               return (
@@ -267,7 +267,7 @@ export default function PhysicalAndEthicsHub() {
                   key={sel.id}
                   type="button"
                   onClick={() => setActiveSelId(sel.id)}
-                  className={`rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm ${
+                  className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm ${
                     isSelected
                       ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                       : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300'

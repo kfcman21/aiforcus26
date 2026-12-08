@@ -240,8 +240,8 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab, importedId
           </p>
         </div>
 
-        {/* 탭 선택 버튼 */}
-        <div className="no-print mb-6 flex flex-wrap gap-2">
+        {/* 탭 선택 버튼 (모바일 부드러운 가로 스와이프 탭 바) */}
+        <div className="no-print no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">
           {tabs.map((tab) => {
             const active = currentTab === tab.id;
             return (
@@ -249,7 +249,7 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab, importedId
                 key={tab.id}
                 type="button"
                 onClick={() => setTab(tab.id)}
-                className={`rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:text-sm ${
                   active
                     ? tab.id === 'rubric'
                       ? 'bg-indigo-600 text-white shadow-md'

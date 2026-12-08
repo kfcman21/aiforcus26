@@ -79,30 +79,30 @@ export default function GeneralizationHub() {
                 버튼을 눌러 교구 보유 여부에 따른 4단계 적용 방식을 비교해 보세요.
               </p>
             </div>
-            <div className="inline-flex rounded-2xl bg-slate-100 p-1.5">
+            <div className="grid w-full grid-cols-2 rounded-2xl bg-slate-100 p-1.5 md:inline-flex md:w-auto">
               <button
                 type="button"
                 onClick={() => setSchoolMode('lowcost')}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition sm:px-4 ${
                   schoolMode === 'lowcost'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Laptop className="h-4 w-4" />
-                교구 부족교 (저비용 무료 SW)
+                <Laptop className="h-4 w-4 shrink-0" />
+                <span>저비용 무료 SW</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSchoolMode('full')}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition sm:px-4 ${
                   schoolMode === 'full'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Package className="h-4 w-4" />
-                교구 보유·대여교 (Full 모델)
+                <Package className="h-4 w-4 shrink-0" />
+                <span>피지컬 AI Full</span>
               </button>
             </div>
           </div>

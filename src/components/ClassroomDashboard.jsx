@@ -184,8 +184,8 @@ export default function ClassroomDashboard({
             </span>
           </div>
 
-          {/* 1~30번 타일 그리드 */}
-          <div className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-10">
+          {/* 1~30번 타일 그리드 (모바일 5열 큰 터치 영역 · 태블릿/PC 10열) */}
+          <div className="mt-3 grid grid-cols-5 gap-1.5 sm:grid-cols-10">
             {numberSlots.map((num) => {
               const submitted = uniqueSubmittedNumbers.includes(num);
               const hasFeedback = feedbackDoneNumbers.has(num);

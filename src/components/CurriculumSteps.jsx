@@ -674,7 +674,7 @@ export default function CurriculumSteps({ onSelectWorksheet, onExportIdeaToWorks
           <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-300">
             참고 사례 탐색 · 대표 SDGs 작품별 순차 · 반복 · 선택 실행 흐름
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">
             {ALGORITHM_SDGS_ACTIVITIES.map((mission) => {
               const active = mission.id === selectedAlgoId;
               return (
@@ -682,7 +682,7 @@ export default function CurriculumSteps({ onSelectWorksheet, onExportIdeaToWorks
                   key={mission.id}
                   type="button"
                   onClick={() => handleSelectAlgoMission(mission.id)}
-                  className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                  className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
                     active
                       ? 'bg-emerald-400 text-slate-950 shadow-md'
                       : 'bg-white/10 text-slate-200 hover:bg-white/20'

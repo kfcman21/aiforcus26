@@ -7,7 +7,7 @@ import { ShieldCheck, Leaf } from 'lucide-react';
  */
 export default function Footer() {
   return (
-    <footer className="no-print border-t border-slate-200 bg-slate-900 py-10 text-slate-300">
+    <footer className="no-print border-t border-slate-200 bg-slate-900 pb-24 pt-10 text-slate-300 lg:pb-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div>

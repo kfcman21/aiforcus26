@@ -182,8 +182,8 @@ export default function ActivityGallery() {
         </div>
       </div>
 
-      {/* 카테고리 필터 탭 */}
-      <div className="no-print mb-7 flex flex-wrap gap-2">
+      {/* 카테고리 필터 탭 (모바일 가로 스와이프 최적화) */}
+      <div className="no-print no-scrollbar mb-7 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">
         {CATEGORIES.map((cat) => {
           const isActive = selectedCategory === cat;
           const count =
@@ -198,7 +198,7 @@ export default function ActivityGallery() {
                 setSelectedCategory(cat);
                 setLightboxIdx(null);
               }}
-              className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition sm:text-sm ${
+              className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition sm:text-sm ${
                 isActive
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700'
