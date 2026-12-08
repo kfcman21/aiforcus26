@@ -90,7 +90,7 @@ const SAMPLE_SHEETS = {
 /**
  * 활동지 4종(직접 작성·임시저장·예시채우기·A4 인쇄) + 과정 중심 평가 루브릭 채점기 컴포넌트
  */
-export default function WorksheetsAndRubric({ activeTab, onChangeTab }) {
+export default function WorksheetsAndRubric({ activeTab, onChangeTab, importedIdea }) {
   // 현재 선택된 탭: 'sheet1' | 'sheet2' | 'sheet3' | 'sheet4' | 'rubric'
   const [internalTab, setInternalTab] = useState('sheet1');
   const currentTab = activeTab || internalTab;
@@ -126,6 +126,25 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab }) {
       // 저장 공간 제한 등 예외 무시
     }
   }, [sheets]);
+
+  // 알고리즘 아이디어 설계 스튜디오에서 전달받은 아이디어를 [활동지 1·2]에 자동 반영
+  useEffect(() => {
+    if (!importedIdea) return;
+    setSheets((prev) => ({
+      ...prev,
+      sheet1: {
+        ...prev.sheet1,
+        sdgGoal: importedIdea.sdgGoal || prev.sheet1.sdgGoal,
+      },
+      sheet2: {
+        ...prev.sheet2,
+        solutionIdea: importedIdea.solutionIdea || prev.sheet2.solutionIdea,
+        algoSeq: importedIdea.algoSeq || prev.sheet2.algoSeq,
+        algoLoop: importedIdea.algoLoop || prev.sheet2.algoLoop,
+        algoSel: importedIdea.algoSel || prev.sheet2.algoSel,
+      },
+    }));
+  }, [importedIdea]);
 
   // 특정 활동지의 특정 필드 값을 업데이트하는 도우미 함수
   const updateField = (sheetKey, field, value) => {

@@ -19,6 +19,13 @@ import Footer from './components/Footer';
 export default function App() {
   const [activeWorksheetTab, setActiveWorksheetTab] = useState('sheet1');
   const [loggedInTeacher, setLoggedInTeacher] = useState(null);
+  // 알고리즘 아이디어 설계 스튜디오 → 활동지 2 자동 연동 상태
+  const [importedAlgoIdea, setImportedAlgoIdea] = useState(null);
+
+  const handleExportIdeaToWorksheet = (ideaPayload) => {
+    setImportedAlgoIdea({ ...ideaPayload, timestamp: Date.now() });
+    setActiveWorksheetTab('sheet2');
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -31,8 +38,11 @@ export default function App() {
         {/* 교사 회원가입 · 활동별 학급 개설 · 학생(참여 코드+번호) 입장 운영실 */}
         <ClassroomPortal onTeacherAuthChange={(teacher) => setLoggedInTeacher(teacher)} />
 
-        {/* 3장: 4단계 10차시 운영 모델 + SDGs 17 탐색기 + 순차·반복·선택 알고리즘 체험관 */}
-        <CurriculumSteps onSelectWorksheet={(sheetId) => setActiveWorksheetTab(sheetId)} />
+        {/* 3장: 4단계 10차시 운영 모델 + SDGs 17 탐색기 + 순차·반복·선택 알고리즘 아이디어 설계 스튜디오 */}
+        <CurriculumSteps
+          onSelectWorksheet={(sheetId) => setActiveWorksheetTab(sheetId)}
+          onExportIdeaToWorksheet={handleExportIdeaToWorksheet}
+        />
 
         {/* 피지컬 사이트 4종(robot, scibot, cpm, ponybot) 연계 + AI 윤리 + 사회정서학습(SEL) */}
         <PhysicalAndEthicsHub />
@@ -44,6 +54,7 @@ export default function App() {
         <WorksheetsAndRubric
           activeTab={activeWorksheetTab}
           onChangeTab={(tabId) => setActiveWorksheetTab(tabId)}
+          importedIdea={importedAlgoIdea}
         />
 
         {/* 운영 결과 및 성과 대시보드 (교사 로그인 시 Upstash Redis 전체 공유 지원) */}
