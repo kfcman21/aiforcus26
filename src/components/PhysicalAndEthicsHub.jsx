@@ -63,12 +63,12 @@ export default function PhysicalAndEthicsHub() {
             04. 피지컬 컴퓨팅 웹 플랫폼 연계 활동
           </span>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            기존 피지컬 컴퓨팅 사이트 4종 × SDGs 수업 연계 가이드
+            서울문백초 AI융합교실 · 피지컬 컴퓨팅 사이트 5종 연계 가이드
           </h2>
           <p className="mt-2 text-slate-600">
-            본교에서 구축·운영 중인 4개의 피지컬 컴퓨팅 웹 플랫폼을 4단계 프로젝트와
-            알고리즘(순차·반복·선택) 활동에 유기적으로 연결해 시뮬레이션부터 실물 로봇까지
-            단계적으로 확장할 수 있습니다.
+            서울문백초등학교 AI융합교실(kfcman.link/aiclass)과 4개의 피지컬 컴퓨팅 웹 플랫폼을
+            4단계 프로젝트 및 알고리즘(순차·반복·선택) 활동에 유기적으로 연결해 시뮬레이션부터
+            실물 로봇까지 단계적으로 확장할 수 있습니다.
           </p>
         </div>
 

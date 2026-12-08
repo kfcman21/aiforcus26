@@ -28,6 +28,15 @@ export default function Footer() {
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
               AI 중점학교 · AI·IoT 선도학교 · 혁신학교 연계 4단계 10차시 AI 융합 프로젝트 웹 플랫폼
+              {' · '}
+              <a
+                href="https://kfcman.link/aiclass/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-emerald-300 underline decoration-emerald-400/50 underline-offset-2 hover:text-emerald-200"
+              >
+                서울문백초 AI융합교실 (kfcman.link/aiclass) ↗
+              </a>
             </p>
           </div>
 

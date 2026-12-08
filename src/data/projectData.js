@@ -94,7 +94,7 @@ export const OVERVIEW_ITEMS = [
     details: [
       '전용 공간: 본교 미래체험실 (AI 중점학교 전용 융합 실습 공간)',
       '하드웨어: 갤럭시탭, 피지컬 컴퓨팅 보드·센서, 햄스터S·치즈스틱·라쿤봇·포니봇',
-      '소프트웨어: Teachable Machine, 엔트리 AI 블록, sen스쿨 연계 서울시교육청 AI 서비스, 자체 웹 플랫폼(robot·scibot·cpm·ponybot)',
+      '소프트웨어: Teachable Machine, 엔트리 AI 블록, sen스쿨 연계 서울시교육청 AI 서비스, 자체 웹 플랫폼(aiclass·robot·scibot·cpm·ponybot)',
     ],
   },
   {
@@ -369,6 +369,28 @@ export const ALGORITHM_SDGS_ACTIVITIES = [
  * 6. 기존 피지컬 컴퓨팅 사이트 4종 연계 활동 데이터
  */
 export const PHYSICAL_SITES_LINKS = [
+  {
+    id: 'site-aiclass',
+    name: '서울문백초등학교 AI융합교실',
+    shortUrl: 'kfcman.link/aiclass',
+    url: 'https://kfcman.link/aiclass/',
+    badge: 'AI 중점학교 대표 허브 · 전 단계',
+    accent: 'indigo',
+    hardware: '서울문백초 AI융합교실 웹 플랫폼 · 학년별 AI 수업 콘텐츠 · 태블릿/PC',
+    description:
+      '서울문백초등학교 AI 중점학교의 핵심 AI 융합 수업·체험·자료 허브 플랫폼입니다. SDGs 프로젝트 주간과 정규 실과·창체·학교자율시간 수업을 유기적으로 연결해 활용할 수 있습니다.',
+    sdgsActivities: [
+      {
+        title: '[SDGs 전 단계 · AI 융합 허브] 학년별 AI 문제해결 수업 연계',
+        detail: '서울문백초 AI융합교실의 학년별 체험·수업 자료로 기초 개념을 익힌 뒤, 본 사이트의 4단계 SDGs 프로젝트와 학급운영실로 확장 운영',
+      },
+      {
+        title: '[알고리즘·AI 윤리·SEL] 교실 현장형 AI 리터러시 탐구',
+        detail: '디지털 리터러시·AI 윤리·순차·반복·선택 사고력 활동을 AI융합교실 콘텐츠와 연계하여 교사·학생이 함께 탐구',
+      },
+    ],
+    algorithmTags: ['AI융합수업', 'SDGs연계허브', 'AI리터러시'],
+  },
   {
     id: 'site-robot',
     name: '햄스터S 웹 코딩 플랫폼',

@@ -48,6 +48,7 @@ const ACTIVITY_OPTIONS = [
 ];
 
 const PLATFORM_OPTIONS = [
+  'kfcman.link/aiclass (서울문백초 AI융합교실)',
   'Teachable Machine + 엔트리 AI 블록',
   'kfcman.link/robot (햄스터S 웹 코딩)',
   'kfcman.link/scibot (센서 측정·그래프)',
