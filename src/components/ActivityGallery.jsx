@@ -122,10 +122,38 @@ const ACTIVITY_PHOTOS = [
     src: '/photos/photo_04_training_2.jpg',
     stickerProtected: false,
   },
+  {
+    id: 'p13',
+    category: '국제교류',
+    date: '2026.11.30',
+    title: '대만 교육방문단 AI 중점학교 국제교류 환영식',
+    desc: '대만 교직원 방문단을 서울문백초등학교에 초청하여 본교 AI 중점학교 교육과정과 SDGs 미래학교 사례를 공유했습니다.',
+    src: '/photos/photo_13_taiwan_welcome.jpg',
+    stickerProtected: false,
+  },
+  {
+    id: 'p14',
+    category: '국제교류',
+    date: '2026.11.30',
+    title: '대만 교직원 방문단 라쿤봇(4축 로봇팔) AI 수업 참관',
+    desc: '대만 교직원 방문단이 학생들의 피지컬 AI 로봇팔 코딩 및 스마트 분류 실습 수업을 직접 참관하며 국제 수업 교류를 진행했습니다.',
+    src: '/photos/photo_14_taiwan_class.jpg',
+    stickerProtected: true,
+  },
+  {
+    id: 'p15',
+    category: '국제교류',
+    date: '2026.11.30',
+    title: '대만 교육방문단 AI 미래체험실(몰입형 교실) 견학',
+    desc: '서울문백초등학교의 대형 파노라마 몰입형 교실과 미래체험실 인프라를 둘러보며 에듀테크 활용 방안을 나누었습니다.',
+    src: '/photos/photo_15_taiwan_immersion.jpg',
+    stickerProtected: false,
+  },
 ];
 
 const CATEGORIES = [
   '전체',
+  '국제교류',
   '공개수업',
   '로봇캠프',
   'AI 정보윤리',
@@ -173,11 +201,11 @@ export default function ActivityGallery() {
             </span>
           </div>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            생생한 AI 중점학교 수업 · 로봇캠프 · 교원연수 현장
+            생생한 AI 중점학교 수업 · 로봇캠프 · 국제교류 현장
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            공개수업, AI 로봇캠프, AI 정보윤리, 디지털 리터러시, 헬로메이플, 교원연수까지
-            서울문백초등학교의 실제 운영 기록입니다. 사진을 클릭하면 크게 확대해 볼 수 있습니다.
+            대만 교직원 국제교류, 공개수업, AI 로봇캠프, AI 정보윤리, 디지털 리터러시, 헬로메이플,
+            교원연수까지 서울문백초등학교의 실제 운영 기록입니다. 사진을 클릭하면 크게 확대해 볼 수 있습니다.
           </p>
         </div>
       </div>
