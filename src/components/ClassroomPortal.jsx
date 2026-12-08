@@ -33,6 +33,7 @@ import {
   deleteStudentWork,
   getStudentOwnSubmissions,
 } from '../services/classroomService';
+import ClassroomDashboard from './ClassroomDashboard';
 
 // 교사가 활동별 학급을 개설할 때 선택할 수 있는 활동 목록
 const ACTIVITY_OPTIONS = [
@@ -95,6 +96,10 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     content: '',
     reflection: '',
   });
+  // 대시보드용 학급별 제출 건수 집계 & 제출물 필터 상태
+  const [allClassCounts, setAllClassCounts] = useState({});
+  const [selectedNumberFilter, setSelectedNumberFilter] = useState(null);
+  const [feedbackFilter, setFeedbackFilter] = useState('all'); // 'all' | 'pending' | 'done'
 
   // ---------- 학생 참여(코드 + 번호) 및 내 결과물 관리 상태 ----------
   const [joinCodeInput, setJoinCodeInput] = useState('');
@@ -123,7 +128,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     detectBackendMode().then((mode) => setBackendMode(mode));
   }, []);
 
-  // 교사 로그인 시 개설된 학급 목록 불러오기
+  // 교사 로그인 시 개설된 학급 목록과 학급별 제출 건수 불러오기
   const loadClassrooms = async (teacherId) => {
     try {
       const list = await getTeacherClassrooms(teacherId);
@@ -131,6 +136,18 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
       if (list.length > 0 && !selectedClass) {
         setSelectedClass(list[0]);
       }
+      // 대시보드 막대 그래프용 학급별 제출 건수 병렬 집계
+      const countEntries = await Promise.all(
+        list.map(async (cls) => {
+          try {
+            const subs = await getClassroomSubmissions(cls.id);
+            return [cls.id, subs.length];
+          } catch {
+            return [cls.id, 0];
+          }
+        })
+      );
+      setAllClassCounts(Object.fromEntries(countEntries));
     } catch (err) {
       setTeacherMessage(err.message);
     }
@@ -142,6 +159,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     try {
       const list = await getClassroomSubmissions(classroomId);
       setSubmissions(list);
+      setAllClassCounts((prev) => ({ ...prev, [classroomId]: list.length }));
       const draftInit = {};
       list.forEach((s) => {
         draftInit[s.id] = s.feedback || '';
@@ -167,8 +185,63 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     if (selectedClass?.id) {
       loadSubmissions(selectedClass.id);
       setTeacherEditingId(null);
+      setSelectedNumberFilter(null);
+      setFeedbackFilter('all');
     }
   }, [selectedClass?.id]);
+
+  // 교사용 대시보드: 선택 학급 제출물을 한글 엑셀(UTF-8 BOM CSV)로 내보내기
+  const handleExportCsv = () => {
+    if (!selectedClass || submissions.length === 0) return;
+    const escapeCsv = (val) =>
+      `"${String(val ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+    const headers = [
+      '학급명',
+      '활동유형',
+      '출석번호',
+      '제출제목',
+      '활동내용',
+      'AI윤리·SEL성찰',
+      '교사피드백',
+      '제출시각',
+    ];
+    const rows = submissions.map((s) => [
+      selectedClass.class_name,
+      selectedClass.activity_type,
+      `${s.studentNumber}번`,
+      s.title,
+      s.content,
+      s.reflection,
+      s.feedback,
+      new Date(s.submittedAt).toLocaleString('ko-KR'),
+    ]);
+    const csvContent =
+      '\uFEFF' +
+      [headers, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${selectedClass.class_name}_제출현황.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  // 대시보드 필터(출석 번호 + 피드백 상태)가 적용된 교사 제출물 목록
+  const filteredTeacherSubmissions = submissions.filter((sub) => {
+    if (
+      selectedNumberFilter !== null &&
+      Number(sub.studentNumber) !== Number(selectedNumberFilter)
+    ) {
+      return false;
+    }
+    const hasFb = String(sub.feedback || '').trim().length > 0;
+    if (feedbackFilter === 'done' && !hasFb) return false;
+    if (feedbackFilter === 'pending' && hasFb) return false;
+    return true;
+  });
 
   // 교사 로그인 또는 회원가입 처리
   const handleTeacherAuth = async (e) => {
@@ -618,6 +691,19 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                   </div>
                 )}
 
+                {/* 교사 전용 학급운영실 통합 대시보드 (KPI · 출석 번호 현황판 · 학급별 막대 차트 · CSV 내보내기) */}
+                <ClassroomDashboard
+                  classrooms={classrooms}
+                  selectedClass={selectedClass}
+                  submissions={submissions}
+                  allClassCounts={allClassCounts}
+                  selectedNumberFilter={selectedNumberFilter}
+                  onSelectNumberFilter={setSelectedNumberFilter}
+                  feedbackFilter={feedbackFilter}
+                  onChangeFeedbackFilter={setFeedbackFilter}
+                  onExportCsv={handleExportCsv}
+                />
+
                 <div className="grid gap-6 lg:grid-cols-12">
                   {/* 좌측(5칸): 활동별 새 학급 개설 폼 */}
                   <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
@@ -798,15 +884,21 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
                           </button>
                         </div>
 
-                        {submissions.length === 0 ? (
+                        {filteredTeacherSubmissions.length === 0 ? (
                           <p className="mt-4 rounded-2xl bg-slate-50 p-4 text-center text-xs text-slate-500">
-                            아직 제출된 활동이 없습니다. 학생 참여실 탭에서 참여 코드{' '}
-                            <strong>{selectedClass.join_code}</strong>와 번호를 입력해 테스트해
-                            보세요!
+                            {submissions.length === 0 ? (
+                              <>
+                                아직 제출된 활동이 없습니다. 학생 참여실 탭에서 참여 코드{' '}
+                                <strong>{selectedClass.join_code}</strong>와 번호를 입력해 테스트해
+                                보세요!
+                              </>
+                            ) : (
+                              '현재 선택한 번호 또는 피드백 필터 조건에 해당하는 제출물이 없습니다. 대시보드에서 [전체 번호 보기] 또는 [전체] 필터를 눌러보세요.'
+                            )}
                           </p>
                         ) : (
                           <div className="mt-4 space-y-3">
-                            {submissions.map((sub) => {
+                            {filteredTeacherSubmissions.map((sub) => {
                               const isEditing = teacherEditingId === sub.id;
                               return (
                                 <div
