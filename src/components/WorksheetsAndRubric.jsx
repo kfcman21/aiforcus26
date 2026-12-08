@@ -192,7 +192,7 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab, importedId
               웹에서 바로 작성하고 A4로 인쇄하는 활동지 · 과정 중심 루브릭
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              갤럭시탭이나 PC에서 학생들이 직접 입력하고 자동 임시저장할 수 있으며,{' '}
+              아이뮤즈탭, 크롬북이나 PC에서 학생들이 직접 입력하고 자동 임시저장할 수 있으며,{' '}
               <strong>[A4 인쇄 / PDF 저장]</strong> 버튼으로 깔끔하게 출력할 수 있습니다.
             </p>
           </div>

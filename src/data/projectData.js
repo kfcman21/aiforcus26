@@ -93,7 +93,7 @@ export const OVERVIEW_ITEMS = [
     summary: 'AI 중점학교 미래체험실 + AI·피지컬 컴퓨팅 플랫폼',
     details: [
       '전용 공간: 본교 미래체험실 (AI 중점학교 전용 융합 실습 공간)',
-      '하드웨어: 갤럭시탭, 피지컬 컴퓨팅 보드·센서, 햄스터S·치즈스틱·라쿤봇·포니봇',
+      '하드웨어: 아이뮤즈탭, 크롬북, 피지컬 컴퓨팅 보드·센서, 햄스터S·치즈스틱·라쿤봇·포니봇',
       '소프트웨어: Teachable Machine, 엔트리 AI 블록, sen스쿨 연계 서울시교육청 AI 서비스, 자체 웹 플랫폼(aiclass·robot·scibot·cpm·ponybot)',
     ],
   },
@@ -122,7 +122,7 @@ export const OPERATION_DIAGRAM_DATA = {
     {
       id: 'f-aiiot',
       label: 'AI·IoT 선도학교 (2023~2025)',
-      desc: '갤럭시탭, Teachable Machine, 엔트리 AI 블록, sen스쿨 연계 AI 서비스 및 피지컬 웹 플랫폼 활용 역량 축적',
+      desc: '아이뮤즈탭, 크롬북, Teachable Machine, 엔트리 AI 블록, sen스쿨 연계 AI 서비스 및 피지컬 웹 플랫폼 활용 역량 축적',
     },
     {
       id: 'f-innovation',
@@ -192,7 +192,7 @@ export const CURRICULUM_STEPS = [
       'SciBot(온도·빛·소리·거리 그래프) 측정과 교실·분리수거장 관찰·설문으로 객관적 데이터 수집',
       '사회정서학습(사회적 인식): 문제로 어려움을 겪는 사람·생태계 입장에서 공감하며 핵심 문제 1가지 선정',
     ],
-    tools: ['SDGs 17 목표 카드', 'kfcman.link/scibot', '갤럭시탭(관찰·설문)', '활동지 1'],
+    tools: ['SDGs 17 목표 카드', 'kfcman.link/scibot', '아이뮤즈탭·크롬북(관찰·설문)', '활동지 1'],
     algorithmFocus: '문제 분해 & 데이터 관찰(입력값 정의)',
     ethicsSelFocus: 'SEL 사회적 인식(공감 인터뷰) · 설문 개인정보 익명화',
   },

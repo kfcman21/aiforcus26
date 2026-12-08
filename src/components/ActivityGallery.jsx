@@ -19,7 +19,7 @@ const ACTIVITY_PHOTOS = [
     category: '공개수업',
     date: '2026.05.22',
     title: 'AI 중점학교 공개수업 (노트북 AI 문제해결 실습)',
-    desc: '4~6학년 학생들이 갤럭시탭·노트북을 활용해 데이터를 탐색하고 AI 문제해결 프로젝트를 수행하는 공개수업 현장입니다.',
+    desc: '4~6학년 학생들이 아이뮤즈탭·크롬북을 활용해 데이터를 탐색하고 AI 문제해결 프로젝트를 수행하는 공개수업 현장입니다.',
     src: '/photos/photo_01_openclass_1.jpg',
     stickerProtected: true,
   },
