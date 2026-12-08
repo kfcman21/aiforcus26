@@ -32,8 +32,10 @@ import {
   updateStudentWork,
   deleteStudentWork,
   getStudentOwnSubmissions,
+  getPublicPortalOverview,
 } from '../services/classroomService';
 import ClassroomDashboard from './ClassroomDashboard';
+import PublicPortalOverview from './PublicPortalOverview';
 
 // 교사가 활동별 학급을 개설할 때 선택할 수 있는 활동 목록
 const ACTIVITY_OPTIONS = [
@@ -123,9 +125,25 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
 
   // 현재 자동 연결된 백엔드 모드 ('upstash' | 'supabase' | 'local')
   const [backendMode, setBackendMode] = useState('local');
+  // 로그인 없이 표시하는 학급운영실 전반 공개 통계 상태
+  const [publicOverview, setPublicOverview] = useState(null);
+  const [overviewLoading, setOverviewLoading] = useState(false);
+
+  const loadPublicOverview = async () => {
+    setOverviewLoading(true);
+    try {
+      const stats = await getPublicPortalOverview();
+      setPublicOverview(stats);
+    } catch {
+      // 예외 무시
+    } finally {
+      setOverviewLoading(false);
+    }
+  };
 
   useEffect(() => {
     detectBackendMode().then((mode) => setBackendMode(mode));
+    loadPublicOverview();
   }, []);
 
   // 교사 로그인 시 개설된 학급 목록과 학급별 제출 건수 불러오기
@@ -285,6 +303,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
         description: '',
       });
       setTeacherMessage(`학급이 개설되었습니다! 학생 참여 코드: ${created.join_code}`);
+      await loadPublicOverview();
     } catch (err) {
       setTeacherMessage(err.message);
     }
@@ -308,6 +327,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
     if (selectedClass?.id === cls.id) {
       setSelectedClass(updated);
     }
+    await loadPublicOverview();
   };
 
   // 교사 피드백 암호화 저장
@@ -360,6 +380,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
       });
       setTeacherMessage(`${sub.studentNumber}번 학생의 제출물이 삭제되었습니다.`);
       await loadSubmissions(selectedClass.id);
+      await loadPublicOverview();
     } catch (err) {
       setTeacherMessage(`삭제 오류: ${err.message}`);
     }
@@ -400,6 +421,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
       );
       setStudentWorkForm({ title: '', content: '', reflection: '' });
       await loadMySubmissions(joinedClass.id, Number(studentNumberInput));
+      await loadPublicOverview();
     } catch (err) {
       setStudentError(err.message);
     }
@@ -449,6 +471,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
       });
       setStudentSuccess('선택한 결과물이 삭제되었습니다.');
       await loadMySubmissions(joinedClass.id, Number(studentNumberInput));
+      await loadPublicOverview();
     } catch (err) {
       setStudentError(err.message);
     }
@@ -525,7 +548,7 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
         </div>
 
         {/* 보안·암호화 적용 안내 바 */}
-        <div className="mb-8 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
+        <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
           <p>
             <strong>강력한 보안 및 암호화 적용:</strong> 교사 비밀번호는{' '}
@@ -533,6 +556,13 @@ export default function ClassroomPortal({ onTeacherAuthChange }) {
             학생 제출·수정 결과물은 저장·전송 전 <code>AES-256-GCM</code>으로 암호화됩니다.
           </p>
         </div>
+
+        {/* 로그인 없이 누구나 확인하는 학급운영실 전반 대시보드 (참여·생성·주제·플랫폼 현황) */}
+        <PublicPortalOverview
+          overview={publicOverview}
+          loading={overviewLoading}
+          onRefresh={loadPublicOverview}
+        />
 
         {/* =========================================================
             모드 A: 교사 운영실 (회원가입 / 로그인 / 학급 개설 / 제출물 수정·삭제)

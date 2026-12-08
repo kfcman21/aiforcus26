@@ -755,3 +755,109 @@ export async function resetSharedResultsData(teacherSession) {
 
   return { syncedToCloud: false };
 }
+
+// ============================================================================
+// 11. 로그인 없이 열람하는 학급운영실 전반 공개 통계 조회 API
+//     (참여 코드·교사 정보·학생 제출 본문은 제외하고 익명 집계 통계만 계산)
+// ============================================================================
+
+/**
+ * 학급 배열과 총 제출 건수를 바탕으로 주제별·플랫폼별 분포 통계를 계산합니다.
+ */
+function buildOverviewStats(sanitizedClassrooms) {
+  const activityCounts = {};
+  const platformCounts = {};
+  let totalSubmissions = 0;
+
+  sanitizedClassrooms.forEach((cls) => {
+    totalSubmissions += Number(cls.submissionCount || 0);
+    const act = cls.activityType || '기타 활동';
+    const plat = cls.linkedPlatform || '기본 도구';
+    activityCounts[act] = (activityCounts[act] || 0) + 1;
+    platformCounts[plat] = (platformCounts[plat] || 0) + 1;
+  });
+
+  return {
+    totalClassrooms: sanitizedClassrooms.length,
+    openClassrooms: sanitizedClassrooms.filter((c) => c.isOpen).length,
+    totalSubmissions,
+    activityCountTypes: Object.keys(activityCounts).length,
+    platformCountTypes: Object.keys(platformCounts).length,
+    activityBreakdown: Object.entries(activityCounts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count),
+    platformBreakdown: Object.entries(platformCounts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count),
+    recentClassrooms: sanitizedClassrooms.slice(0, 6),
+  };
+}
+
+/**
+ * 로그인 없이 누구나 학급운영실의 전반적인 운영 통계(개설 학급·참여·주제·플랫폼)를 조회합니다.
+ */
+export async function getPublicPortalOverview() {
+  const mode = await detectBackendMode();
+
+  if (mode === 'upstash') {
+    try {
+      const { overview } = await upstashApiRequest({
+        action: 'getPublicOverviewStats',
+      });
+      if (overview && Array.isArray(overview.classrooms)) {
+        return buildOverviewStats(overview.classrooms);
+      }
+    } catch {
+      // 조회 실패 시 로컬 폴백
+    }
+  }
+
+  if (mode === 'supabase') {
+    try {
+      const [classes, subs] = await Promise.all([
+        supabaseRequest(
+          'classrooms?select=id,class_name,activity_type,linked_platform,is_open,created_at&order=created_at.desc'
+        ),
+        supabaseRequest('submissions?select=classroom_id'),
+      ]);
+      const subMap = {};
+      subs.forEach((s) => {
+        subMap[s.classroom_id] = (subMap[s.classroom_id] || 0) + 1;
+      });
+      const sanitized = classes.map((c) => ({
+        id: c.id,
+        className: c.class_name,
+        activityType: c.activity_type,
+        linkedPlatform: c.linked_platform,
+        isOpen: Boolean(c.is_open),
+        createdAt: c.created_at,
+        submissionCount: subMap[c.id] || 0,
+      }));
+      return buildOverviewStats(sanitized);
+    } catch {
+      // 조회 실패 시 로컬 폴백
+    }
+  }
+
+  // 로컬 체험 모드 집계
+  const localClasses = readLocalTable('classrooms').sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+  );
+  const localSubs = readLocalTable('submissions');
+  const subMap = {};
+  localSubs.forEach((s) => {
+    subMap[s.classroom_id] = (subMap[s.classroom_id] || 0) + 1;
+  });
+
+  const sanitized = localClasses.map((c) => ({
+    id: c.id,
+    className: c.class_name,
+    activityType: c.activity_type,
+    linkedPlatform: c.linked_platform,
+    isOpen: Boolean(c.is_open),
+    createdAt: c.created_at,
+    submissionCount: subMap[c.id] || 0,
+  }));
+
+  return buildOverviewStats(sanitized);
+}

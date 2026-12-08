@@ -131,17 +131,19 @@ export default async function handler(req, res) {
     }
 
     // ------------------------------------------------------------------------
-    // 액션 3: 활동별 학급 개설
+    // 액션 3: 활동별 학급 개설 (전체 공개 통계용 인덱스에도 ID 기록)
     // ------------------------------------------------------------------------
     if (action === 'createClassroom') {
       const { classroom } = body;
       const classKey = `${KEY_PREFIX}:classroom:${classroom.id}`;
       const codeKey = `${KEY_PREFIX}:code:${classroom.join_code}`;
       const teacherListKey = `${KEY_PREFIX}:teacher_classes:${classroom.teacher_id}`;
+      const allClassesKey = `${KEY_PREFIX}:all_classrooms`;
 
       await redisCommand(['SET', classKey, JSON.stringify(classroom)]);
       await redisCommand(['SET', codeKey, classroom.id]);
       await redisCommand(['LPUSH', teacherListKey, classroom.id]);
+      await redisCommand(['LPUSH', allClassesKey, classroom.id]);
 
       return res.status(200).json({ classroom });
     }
@@ -353,6 +355,45 @@ export default async function handler(req, res) {
       }
       await redisCommand(['DEL', `${KEY_PREFIX}:site_results`]);
       return res.status(200).json({ ok: true });
+    }
+
+    // ------------------------------------------------------------------------
+    // 액션 13: 로그인 없이 열람 가능한 학급운영실 전반 통계 조회
+    // 보안 원칙: join_code, teacher_id, 학생 제출 본문은 절대 반환하지 않고
+    //           익명 집계 수치(개설 수·주제 분포·플랫폼 분포·제출 건수)만 반환합니다.
+    // ------------------------------------------------------------------------
+    if (action === 'getPublicOverviewStats') {
+      const allIds =
+        (await redisCommand(['LRANGE', `${KEY_PREFIX}:all_classrooms`, '0', '-1'])) || [];
+      const classrooms = [];
+      let totalSubmissions = 0;
+
+      for (const cid of allIds) {
+        const raw = await redisCommand(['GET', `${KEY_PREFIX}:classroom:${cid}`]);
+        const cls = safeParse(raw);
+        if (!cls) continue;
+        const subCount =
+          Number(await redisCommand(['LLEN', `${KEY_PREFIX}:submissions:${cid}`])) || 0;
+        totalSubmissions += subCount;
+        classrooms.push({
+          id: cls.id,
+          className: cls.class_name,
+          activityType: cls.activity_type,
+          linkedPlatform: cls.linked_platform,
+          isOpen: Boolean(cls.is_open),
+          createdAt: cls.created_at,
+          submissionCount: subCount,
+        });
+      }
+
+      return res.status(200).json({
+        overview: {
+          totalClassrooms: classrooms.length,
+          openClassrooms: classrooms.filter((c) => c.isOpen).length,
+          totalSubmissions,
+          classrooms,
+        },
+      });
     }
 
     return res.status(400).json({ error: `알 수 없는 요청 액션입니다: ${action}` });
