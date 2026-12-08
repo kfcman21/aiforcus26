@@ -111,12 +111,10 @@ export default function HeroAndOverview() {
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
-              href="https://kfcman.link/aiclass/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#aiclass-live"
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-300/40 bg-indigo-500/25 px-5 py-3.5 text-sm font-extrabold text-white backdrop-blur transition hover:bg-indigo-500/40 sm:w-auto"
             >
-              서울문백초 AI융합교실 (kfcman.link/aiclass) ↗
+              서울문백초 AI융합교실 라이브 보기 ↓
             </a>
             <a
               href="#diagram"

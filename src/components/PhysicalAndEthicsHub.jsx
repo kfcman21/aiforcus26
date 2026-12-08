@@ -10,6 +10,10 @@ import {
   Sparkles,
   AlertTriangle,
   CheckCircle2,
+  Monitor,
+  Maximize2,
+  Minimize2,
+  RotateCw,
 } from 'lucide-react';
 import {
   PHYSICAL_SITES_LINKS,
@@ -28,6 +32,13 @@ export default function PhysicalAndEthicsHub() {
   const [ethicsChecked, setEthicsChecked] = useState({});
   // 사회정서학습(SEL) 5대 역량 중 현재 선택된 역량 ID
   const [activeSelId, setActiveSelId] = useState(SEL_COMPETENCIES[0].id);
+  // 라이브 임베드 뷰어에서 현재 보고 있는 플랫폼 ID (기본값: 서울문백초 AI융합교실)
+  const [liveSiteId, setLiveSiteId] = useState('site-aiclass');
+  const [isExpandedView, setIsExpandedView] = useState(false);
+  const [iframeKey, setIframeKey] = useState(0);
+
+  const activeLiveSite =
+    PHYSICAL_SITES_LINKS.find((s) => s.id === liveSiteId) || PHYSICAL_SITES_LINKS[0];
 
   // 체크된 AI 윤리 항목 개수 계산
   const checkedCount = Object.values(ethicsChecked).filter(Boolean).length;
@@ -57,19 +68,119 @@ export default function PhysicalAndEthicsHub() {
         {/* =========================================================
             1. 기존 피지컬 컴퓨팅 사이트 4종 연계 활동
            ========================================================= */}
-        <div className="mb-10 max-w-3xl">
+        <div className="mb-8 max-w-3xl">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
             <Cpu className="h-3.5 w-3.5" />
-            04. 피지컬 컴퓨팅 웹 플랫폼 연계 활동
+            04. 서울문백초 AI융합교실 · 피지컬 웹 플랫폼 연계
           </span>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             서울문백초 AI융합교실 · 피지컬 컴퓨팅 사이트 5종 연계 가이드
           </h2>
           <p className="mt-2 text-slate-600">
             서울문백초등학교 AI융합교실(kfcman.link/aiclass)과 4개의 피지컬 컴퓨팅 웹 플랫폼을
-            4단계 프로젝트 및 알고리즘(순차·반복·선택) 활동에 유기적으로 연결해 시뮬레이션부터
-            실물 로봇까지 단계적으로 확장할 수 있습니다.
+            아래 라이브 화면에서 바로 살펴보고, 4단계 프로젝트 및 알고리즘 활동에 유기적으로
+            연결할 수 있습니다.
           </p>
+        </div>
+
+        {/* =========================================================
+            ✨ 서울문백초 AI융합교실(kfcman.link/aiclass) 실시간 라이브 뷰어
+           ========================================================= */}
+        <div
+          id="aiclass-live"
+          className="mb-10 overflow-hidden rounded-3xl border-2 border-indigo-200 bg-white shadow-lg"
+        >
+          {/* 상단 브라우저 스타일 컨트롤 바 */}
+          <div className="flex flex-col justify-between gap-3 border-b border-slate-200 bg-slate-900 px-4 py-3.5 text-white sm:px-6 lg:flex-row lg:items-center">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-500 text-white">
+                <Monitor className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold text-white">
+                  {activeLiveSite.name} — 실시간 화면 미리보기
+                </p>
+                <p className="truncate text-[11px] text-emerald-300">{activeLiveSite.url}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIframeKey((k) => k + 1)}
+                className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
+                title="현재 화면 새로고침"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+                새로고침
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsExpandedView((prev) => !prev)}
+                className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
+              >
+                {isExpandedView ? (
+                  <>
+                    <Minimize2 className="h-3.5 w-3.5" />
+                    기본 크기
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    크게 보기
+                  </>
+                )}
+              </button>
+              <a
+                href={activeLiveSite.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-emerald-400"
+              >
+                새 창으로 열기
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* 플랫폼 전환 탭 바 (기본: 서울문백초 AI융합교실 + 4종 피지컬 사이트 전환 가능) */}
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-5">
+            {PHYSICAL_SITES_LINKS.map((site) => {
+              const active = site.id === liveSiteId;
+              return (
+                <button
+                  key={site.id}
+                  type="button"
+                  onClick={() => setLiveSiteId(site.id)}
+                  className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                    active
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700'
+                  }`}
+                >
+                  {site.id === 'site-aiclass'
+                    ? '★ AI융합교실 (aiclass)'
+                    : site.shortUrl.replace('kfcman.link/', '') + ` · ${site.name.split(' ')[0]}`}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 실제 웹페이지 실시간 임베드 iframe */}
+          <div
+            className={`relative w-full bg-slate-100 transition-all duration-300 ${
+              isExpandedView ? 'h-[78vh] min-h-[560px]' : 'h-[520px] sm:h-[640px]'
+            }`}
+          >
+            <iframe
+              key={`${activeLiveSite.id}-${iframeKey}`}
+              src={activeLiveSite.url}
+              title={activeLiveSite.name}
+              className="h-full w-full border-0 bg-white"
+              loading="lazy"
+              allow="camera; microphone; fullscreen"
+            />
+          </div>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
