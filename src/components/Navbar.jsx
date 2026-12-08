@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: '#showcase', label: '작품 체험' },
   { href: '#worksheets', label: '활동지 · 루브릭' },
   { href: '#results', label: '운영 성과' },
+  { href: '#gallery', label: '활동사진' },
   { href: '#generalization', label: '일반화' },
 ];
 

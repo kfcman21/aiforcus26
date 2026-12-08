@@ -7,6 +7,7 @@ import PhysicalAndEthicsHub from './components/PhysicalAndEthicsHub';
 import ProjectShowcase from './components/ProjectShowcase';
 import WorksheetsAndRubric from './components/WorksheetsAndRubric';
 import ResultsDashboard from './components/ResultsDashboard';
+import ActivityGallery from './components/ActivityGallery';
 import GeneralizationHub from './components/GeneralizationHub';
 import Footer from './components/Footer';
 
@@ -47,6 +48,9 @@ export default function App() {
 
         {/* 운영 결과 및 성과 대시보드 (교사 로그인 시 Upstash Redis 전체 공유 지원) */}
         <ResultsDashboard loggedInTeacher={loggedInTeacher} />
+
+        {/* 서울문백 AI 중점학교 실제 활동사진 갤러리 (학생 얼굴 스티커 초상권 보호 완료) */}
+        <ActivityGallery />
 
         {/* 일반화 및 활용 방안 (저비용 비교 토글 · 자료실 · 지원 네트워크) */}
         <GeneralizationHub />
