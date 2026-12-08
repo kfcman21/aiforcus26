@@ -21,20 +21,24 @@ export default function Navbar() {
   return (
     <header className="no-print sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        {/* 좌측 로고 */}
+        {/* 좌측 서울문백초등학교 공식 로고 및 프로젝트 제목 */}
         <a
           href="#top"
-          className="flex items-center gap-2.5 text-slate-900 transition hover:opacity-85"
+          className="flex items-center gap-3 text-slate-900 transition hover:opacity-90"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 text-white shadow-sm">
-            <Leaf className="h-5 w-5" />
-          </div>
-          <div className="leading-tight">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+          <img
+            src="/munbaek-logo.jpg"
+            alt="서울문백초등학교 로고"
+            className="h-8 w-auto shrink-0 object-contain sm:h-9"
+          />
+          <div className="hidden h-7 w-px bg-slate-200 sm:block" />
+          <div className="hidden leading-tight sm:block">
+            <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+              <Leaf className="h-3 w-3" />
               <span>SDGs 실천 프로젝트</span>
-              <Cpu className="h-3.5 w-3.5 text-indigo-600" />
+              <Cpu className="h-3 w-3 text-indigo-600" />
             </div>
-            <span className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
+            <span className="text-xs font-extrabold tracking-tight text-slate-800">
               AI 메이커 미래학교
             </span>
           </div>

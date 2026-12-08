@@ -9,45 +9,54 @@ import {
   Users,
   Trophy,
   Sparkles,
+  CloudUpload,
+  Lock,
 } from 'lucide-react';
 import { DEFAULT_RESULTS_DATA } from '../data/projectData';
-
-// 성과 수치를 현재 기기 브라우저에 저장하기 위한 키
-const STORAGE_KEY_RESULTS = 'aiforcus26_results_v1';
+import {
+  detectBackendMode,
+  fetchSharedResultsData,
+  saveSharedResultsData,
+  resetSharedResultsData,
+} from '../services/classroomService';
 
 /**
- * 운영 결과 및 성과 대시보드 컴포넌트
- * - 보고서의 빈칸(○점, ○%)을 예시 데이터로 먼저 시각화하여 보여줍니다.
- * - 선생님이 [실제 수치 입력·수정] 버튼을 눌러 실제 점수를 넣으면
- *   향상폭(+○점, +○%p)과 그래프가 실시간으로 계산되어 브라우저에 저장됩니다.
+ * 운영 결과 및 성과 대시보드 컴포넌트 (Upstash Redis 실시간 공용 동기화 지원)
+ * - Upstash 연결 시: 학급 운영실에 로그인한 교사가 수치를 저장하면 Upstash Redis에 반영되어
+ *   모든 방문자(학부모·학생·교육청 심사위원)에게 실제 학교 성과 그래프가 공유됩니다.
+ * - 비로그인 또는 로컬 모드 시: 내 브라우저에만 안전하게 임시 반영되어 미리보기할 수 있습니다.
  */
-export default function ResultsDashboard() {
-  const [data, setData] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_RESULTS);
-      return saved ? JSON.parse(saved) : DEFAULT_RESULTS_DATA;
-    } catch {
-      return DEFAULT_RESULTS_DATA;
-    }
-  });
-
-  // 선생님 편집 패널 열림 여부
+export default function ResultsDashboard({ loggedInTeacher }) {
+  const [data, setData] = useState(DEFAULT_RESULTS_DATA);
   const [editMode, setEditMode] = useState(false);
+  const [backendMode, setBackendMode] = useState('local');
+  const [cloudSynced, setCloudSynced] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  // 수치가 바뀔 때마다 브라우저에 안전하게 자동 저장
+  // 페이지 처음 로드 시 Upstash Redis(또는 로컬 캐시)에서 저장된 성과 수치 불러오기
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(data));
-    } catch {
-      // 예외 무시
-    }
-  }, [data]);
+    let mounted = true;
+    (async () => {
+      const mode = await detectBackendMode();
+      if (mounted) setBackendMode(mode);
+
+      const loaded = await fetchSharedResultsData();
+      if (mounted && loaded.data) {
+        setData({ ...DEFAULT_RESULTS_DATA, ...loaded.data });
+        setCloudSynced(loaded.source === 'upstash' || loaded.source === 'supabase');
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // 향상폭 자동 계산
   const literacyDiff = Number((data.literacyOctober - data.literacyMarch).toFixed(1));
   const efficacyDiff = Number((data.efficacyPost - data.efficacyPre).toFixed(1));
 
-  // 숫자 입력 업데이트 함수 (수정 시 자동으로 '실제 데이터 반영됨' 상태로 전환)
+  // 입력 필드 변경 핸들러
   const handleNumberChange = (field, rawValue) => {
     const parsed = Number(rawValue);
     setData((prev) => ({
@@ -57,15 +66,55 @@ export default function ResultsDashboard() {
     }));
   };
 
-  const handleReset = () => {
-    setData(DEFAULT_RESULTS_DATA);
-    setEditMode(false);
+  // [저장 / 클라우드 반영] 버튼 클릭 처리
+  const handleSaveResults = async () => {
+    setSaving(true);
+    setStatusMessage('');
+    try {
+      const result = await saveSharedResultsData(data, loggedInTeacher);
+      setData({ ...DEFAULT_RESULTS_DATA, ...result.data });
+      if (result.syncedToCloud) {
+        setCloudSynced(true);
+        setStatusMessage(
+          `${backendMode === 'upstash' ? 'Upstash Redis' : 'Supabase'} 클라우드에 저장되었습니다! 이제 모든 방문자에게 실제 학교 수치가 공유됩니다.`
+        );
+      } else {
+        setCloudSynced(false);
+        setStatusMessage(
+          backendMode === 'upstash' || backendMode === 'supabase'
+            ? '내 브라우저에 임시 저장되었습니다. 전체 방문자에게 공개하려면 상단 [학급 운영실]에서 교사 로그인 후 저장해 주세요.'
+            : '내 기기 브라우저에 안전하게 저장되었습니다. (Vercel에서 Upstash 또는 Supabase 연결 + 교사 로그인 시 전체 공유 가능)'
+        );
+      }
+      setEditMode(false);
+    } catch (err) {
+      setStatusMessage(`저장 중 오류: ${err.message}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // [예시값 복원] 버튼 클릭 처리
+  const handleReset = async () => {
+    setSaving(true);
+    setStatusMessage('');
+    try {
+      await resetSharedResultsData(loggedInTeacher);
+      setData(DEFAULT_RESULTS_DATA);
+      setCloudSynced(false);
+      setEditMode(false);
+      setStatusMessage('기본 예시 수치로 복원되었습니다.');
+    } catch (err) {
+      setStatusMessage(`초기화 중 오류: ${err.message}`);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <section id="results" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       {/* 상단 제목 및 선생님 수치 편집 버튼 */}
-      <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div className="max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
@@ -76,37 +125,64 @@ export default function ResultsDashboard() {
               className={`rounded-full px-3 py-1 text-xs font-extrabold ${
                 data.isSample
                   ? 'bg-amber-100 text-amber-800'
-                  : 'bg-emerald-100 text-emerald-800'
+                  : cloudSynced
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-sky-100 text-sky-800'
               }`}
             >
-              {data.isSample ? '예시 수치 표시 중 (편집 가능)' : '학교 실제 수치 반영됨'}
+              {data.isSample
+                ? '예시 수치 표시 중 (편집 가능)'
+                : cloudSynced
+                ? `${backendMode === 'upstash' ? 'Upstash' : 'Supabase'} 클라우드 실제 수치 전체 공개 중`
+                : '학교 실제 수치 반영됨 (로컬 저장)'}
             </span>
           </div>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             데이터로 확인하는 AI·디지털 리터러시 및 SDGs 실천 성과
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            보고서의 진단 점수·설문 응답률 수치를 아래 편집 버튼으로 직접 입력하면, 향상폭과
-            그래프가 즉시 계산되어 반영됩니다.
+            보고서의 진단 점수·설문 응답률 수치를 선생님이 직접 입력하면 향상폭과 그래프가 즉시
+            계산되며, <strong>교사 로그인 + Upstash 연결 시 모든 방문자에게 실시간 공유</strong>
+            됩니다.
           </p>
         </div>
 
         <div className="no-print flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setEditMode((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold shadow-sm transition ${
-              editMode
-                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                : 'bg-slate-900 text-white hover:bg-indigo-600'
-            }`}
-          >
-            {editMode ? <Check className="h-4 w-4" /> : <Edit3 className="h-4 w-4" />}
-            {editMode ? '수치 편집 완료' : '실제 수치 입력 · 수정'}
-          </button>
+          {!editMode ? (
+            <button
+              type="button"
+              onClick={() => {
+                setEditMode(true);
+                setStatusMessage('');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-600"
+            >
+              <Edit3 className="h-4 w-4" />
+              실제 수치 입력 · 수정
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleSaveResults}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+            >
+              {(backendMode === 'upstash' || backendMode === 'supabase') && loggedInTeacher ? (
+                <CloudUpload className="h-4 w-4" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
+              {saving
+                ? '저장 중...'
+                : (backendMode === 'upstash' || backendMode === 'supabase') && loggedInTeacher
+                ? `${backendMode === 'upstash' ? 'Upstash' : 'Supabase'} 클라우드에 반영 (전체 공개)`
+                : '수치 저장 완료'}
+            </button>
+          )}
           {!data.isSample && (
             <button
               type="button"
+              disabled={saving}
               onClick={handleReset}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
             >
@@ -117,13 +193,41 @@ export default function ResultsDashboard() {
         </div>
       </div>
 
+      {/* 저장/동기화 상태 알림 메시지 */}
+      {statusMessage && (
+        <div className="no-print mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
+          ✅ {statusMessage}
+        </div>
+      )}
+
       {/* 선생님 전용 수치 편집 패널 */}
       {editMode && (
         <div className="no-print mb-8 rounded-3xl border-2 border-indigo-300 bg-indigo-50/70 p-6">
-          <h3 className="text-sm font-extrabold text-indigo-950">
-            선생님 전용 · 보고서 실제 성과 수치 입력 패널 (자동 저장)
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-indigo-950">
+              선생님 전용 · 보고서 실제 성과 수치 입력 패널
+            </h3>
+            {!loggedInTeacher && (
+              <a
+                href="#classroom-portal"
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1 text-xs font-bold text-indigo-700 shadow-sm hover:bg-indigo-100"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                교사 로그인 후 저장하면 Upstash 전체 공개 가능 →
+              </a>
+            )}
+          </div>
+
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="block text-xs font-bold text-slate-700">
+              참여 학생 수 (명)
+              <input
+                type="number"
+                value={data.participants}
+                onChange={(e) => handleNumberChange('participants', e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold"
+              />
+            </label>
             <label className="block text-xs font-bold text-slate-700">
               AI 리터러시 3월 평균 (점)
               <input
@@ -193,13 +297,17 @@ export default function ResultsDashboard() {
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold"
               />
             </label>
-            <label className="block text-xs font-bold text-slate-700">
+            <label className="block text-xs font-bold text-slate-700 sm:col-span-2 lg:col-span-4">
               5학년 본검사 요약 문구
               <input
                 type="text"
                 value={data.grade5JulyNote}
                 onChange={(e) =>
-                  setData((prev) => ({ ...prev, isSample: false, grade5JulyNote: e.target.value }))
+                  setData((prev) => ({
+                    ...prev,
+                    isSample: false,
+                    grade5JulyNote: e.target.value,
+                  }))
                 }
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
               />

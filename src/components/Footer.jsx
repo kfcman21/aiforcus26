@@ -11,13 +11,22 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <div className="flex items-center gap-2 text-white">
-              <Leaf className="h-5 w-5 text-emerald-400" />
-              <span className="font-extrabold">
-                SDGs 실천 &apos;AI 메이커로 만드는 지속가능한 미래학교&apos;
-              </span>
+            <div className="flex flex-wrap items-center gap-3 text-white">
+              <div className="inline-flex items-center rounded-lg bg-white px-2.5 py-1 shadow-sm">
+                <img
+                  src="/munbaek-logo.jpg"
+                  alt="서울문백초등학교 로고"
+                  className="h-6 w-auto object-contain"
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Leaf className="h-4 w-4 text-emerald-400" />
+                <span className="font-extrabold">
+                  서울문백초등학교 · SDGs 실천 &apos;AI 메이커로 만드는 지속가능한 미래학교&apos;
+                </span>
+              </div>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
               메이커거점센터 · AI·IoT 선도학교 · 혁신학교 연계 4단계 10차시 프로젝트형 학습 웹 플랫폼
             </p>
           </div>

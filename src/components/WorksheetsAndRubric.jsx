@@ -249,12 +249,19 @@ export default function WorksheetsAndRubric({ activeTab, onChangeTab }) {
            ========================================================= */}
         {currentTab !== 'rubric' ? (
           <div className="print-card rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            {/* 공통 활동지 상단 머리말 */}
+            {/* 공통 활동지 상단 머리말 (서울문백초등학교 로고 포함) */}
             <div className="flex flex-col justify-between gap-4 border-b-2 border-slate-900 pb-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-bold text-emerald-700">
-                  SDGs 실천 &apos;AI 메이커로 만드는 지속가능한 미래학교&apos; 프로젝트
-                </p>
+                <div className="mb-2 flex items-center gap-2.5">
+                  <img
+                    src="/munbaek-logo.jpg"
+                    alt="서울문백초등학교 로고"
+                    className="h-7 w-auto object-contain"
+                  />
+                  <span className="text-xs font-bold text-emerald-700">
+                    SDGs 실천 &apos;AI 메이커로 만드는 지속가능한 미래학교&apos;
+                  </span>
+                </div>
                 <h3 className="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
                   {currentTab === 'sheet1' && '[활동지 1] SDGs 문제 발견 카드 (1단계 · 2차시)'}
                   {currentTab === 'sheet2' && '[활동지 2] AI 메이커 설계도 (2단계 · 2차시)'}

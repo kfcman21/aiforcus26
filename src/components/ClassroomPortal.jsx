@@ -52,7 +52,7 @@ const PLATFORM_OPTIONS = [
  * - 교사만 아이디·비밀번호 회원가입/로그인 (PBKDF2 해싱 + AES-256-GCM 암호화)
  * - 학생은 개인정보 없이 [6자리 학급 참여 코드 + 번호]만으로 활동 제출
  */
-export default function ClassroomPortal() {
+export default function ClassroomPortal({ onTeacherAuthChange }) {
   // 상단 역할 전환 탭: 'teacher' | 'student'
   const [portalRole, setPortalRole] = useState('teacher');
 
@@ -150,6 +150,7 @@ export default function ClassroomPortal() {
               password: authForm.password,
             });
       setTeacher(loggedIn);
+      if (onTeacherAuthChange) onTeacherAuthChange(loggedIn);
       setAuthForm({ username: '', password: '', schoolName: '', displayName: '' });
       await loadClassrooms(loggedIn.id);
     } catch (err) {
@@ -414,7 +415,7 @@ export default function ClassroomPortal() {
                           onChange={(e) =>
                             setAuthForm((prev) => ({ ...prev, schoolName: e.target.value }))
                           }
-                          placeholder="예: 미래초등학교"
+                          placeholder="예: 서울문백초등학교"
                           className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
@@ -469,6 +470,7 @@ export default function ClassroomPortal() {
                     type="button"
                     onClick={() => {
                       setTeacher(null);
+                      if (onTeacherAuthChange) onTeacherAuthChange(null);
                       setClassrooms([]);
                       setSelectedClass(null);
                       setSubmissions([]);

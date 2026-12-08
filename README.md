@@ -29,7 +29,13 @@
 3. **Connect Project**를 눌러 `aiforcus26` 프로젝트에 연결하면 `UPSTASH_REDIS_REST_URL`과 `UPSTASH_REDIS_REST_TOKEN` (또는 `KV_REST_API_*`) 환경변수가 자동 주입됩니다!
 4. (권장) **Settings → Environment Variables**에 `VITE_ENCRYPTION_KEY`(32자 이상 임의 비밀 문자열)를 추가한 뒤 **Redeploy**를 누르면, 학급 운영실 상단이 **`Upstash Redis 클라우드 DB 연동됨`**으로 자동 전환됩니다!
 
-### 3단계: (선택) 추후 코드 수정 후 GitHub 자동 재배포
+### 3단계: Supabase 연동 + 무료 플랜 자동 유지(Keep-Alive)
+Supabase 무료 플랜은 7일간 DB 활동이 없으면 자동 일시정지됩니다. 본 프로젝트는 이를 막기 위해 **Vercel Cron Job(`vercel.json`)**이 매일 자동으로 `/api/supabase-keepalive`를 호출해 단일 행 하트비트를 유지합니다.
+1. Supabase SQL Editor에서 `supabase/migrations/` 폴더의 `001` ~ `005` SQL 파일을 순서대로 실행합니다.
+   - `005_create_keepalive_and_results_table.sql`: 무료 유지용 단일 행 `keepalive_logs` + 성과 대시보드 공용 저장용 `site_results`
+2. Vercel 환경변수에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ENCRYPTION_KEY` 등록 후 재배포하면 매일 오전 9시(KST) 자동 Keep-Alive가 작동합니다.
+
+### 4단계: (선택) 추후 코드 수정 후 GitHub 자동 재배포
 `N:` 드라이브 환경에서 점(`.git`) 폴더 생성이 제한될 경우, 프로젝트 폴더의 `deploy-github.ps1` 스크립트를 실행하면 자동으로 최신 코드를 GitHub(`kfcman21/aiforcus26`)에 푸시하고 Vercel이 즉시 재배포합니다.
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy-github.ps1 "수정 내용 메모"

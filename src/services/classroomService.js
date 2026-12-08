@@ -160,7 +160,7 @@ export async function registerTeacher({ username, password, schoolName, displayN
       encryptedProfile,
     });
     const profile = await decryptData(teacher.encrypted_profile);
-    return { id: teacher.id, ...profile };
+    return { id: teacher.id, usernameHash, ...profile };
   }
 
   if (mode === 'supabase') {
@@ -183,7 +183,7 @@ export async function registerTeacher({ username, password, schoolName, displayN
 
     const row = inserted[0];
     const profile = await decryptData(row.encrypted_profile);
-    return { id: row.id, ...profile };
+    return { id: row.id, usernameHash, ...profile };
   }
 
   // 로컬 암호화 체험 모드
@@ -203,7 +203,7 @@ export async function registerTeacher({ username, password, schoolName, displayN
 
   writeLocalTable('teachers', [...teachers, newTeacher]);
   const profile = await decryptData(newTeacher.encrypted_profile);
-  return { id: newTeacher.id, ...profile };
+  return { id: newTeacher.id, usernameHash, ...profile };
 }
 
 /**
@@ -249,7 +249,7 @@ export async function loginTeacher({ username, password }) {
     displayName: `${username} 선생님`,
   };
 
-  return { id: teacherRow.id, ...profile };
+  return { id: teacherRow.id, usernameHash, ...profile };
 }
 
 /**
@@ -540,4 +540,123 @@ export async function saveTeacherFeedback(classroomId, submissionId, feedbackTex
   );
   writeLocalTable('submissions', submissions);
   return true;
+}
+
+// ============================================================================
+// 10. 운영 성과 대시보드 수치 Upstash Redis 공용 동기화 API
+// ============================================================================
+
+const LOCAL_RESULTS_KEY = 'aiforcus26_results_v1';
+
+/**
+ * 성과 대시보드 수치를 불러옵니다.
+ * - Upstash 연결 시 클라우드에 저장된 최신 학교 실제 수치를 우선 반환합니다.
+ * - 저장된 값이 없으면 null을 반환하여 화면에서 기본 예시값을 표시합니다.
+ */
+export async function fetchSharedResultsData() {
+  const mode = await detectBackendMode();
+
+  if (mode === 'upstash') {
+    try {
+      const { results } = await upstashApiRequest({ action: 'getResultsData' });
+      if (results) {
+        return { data: results, source: 'upstash' };
+      }
+    } catch {
+      // 클라우드 조회 실패 시 로컬 폴백
+    }
+  }
+
+  if (mode === 'supabase') {
+    try {
+      const rows = await supabaseRequest('site_results?id=eq.1&select=results_json');
+      if (rows[0]?.results_json) {
+        return { data: rows[0].results_json, source: 'supabase' };
+      }
+    } catch {
+      // site_results 테이블 미생성 시 로컬 폴백
+    }
+  }
+
+  try {
+    const saved = localStorage.getItem(LOCAL_RESULTS_KEY);
+    if (saved) {
+      return { data: JSON.parse(saved), source: 'local' };
+    }
+  } catch {
+    // 예외 무시
+  }
+
+  return { data: null, source: mode };
+}
+
+/**
+ * 성과 대시보드 수치를 저장합니다.
+ * - Upstash 모드 + 교사 로그인 상태: Upstash Redis에 저장하여 모든 방문자에게 공유!
+ * - Supabase 모드 + 교사 로그인 상태: Supabase site_results 테이블에 저장하여 전체 공유!
+ * - 그 외: 현재 기기 브라우저(localStorage)에 안전하게 임시 저장
+ */
+export async function saveSharedResultsData(resultsData, teacherSession) {
+  const mode = await detectBackendMode();
+  const nextPayload = { ...resultsData, isSample: false };
+
+  // 내 브라우저에도 즉시 캐시 저장
+  try {
+    localStorage.setItem(LOCAL_RESULTS_KEY, JSON.stringify(nextPayload));
+  } catch {
+    // 예외 무시
+  }
+
+  if (mode === 'upstash' && teacherSession?.usernameHash) {
+    const { results } = await upstashApiRequest({
+      action: 'saveResultsData',
+      teacherUsernameHash: teacherSession.usernameHash,
+      results: nextPayload,
+    });
+    return { data: results, syncedToCloud: true };
+  }
+
+  if (mode === 'supabase' && teacherSession?.usernameHash) {
+    await supabaseRequest('site_results?on_conflict=id', {
+      method: 'POST',
+      headers: {
+        Prefer: 'resolution=merge-duplicates,return=representation',
+      },
+      body: JSON.stringify({
+        id: 1,
+        results_json: nextPayload,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+    return { data: nextPayload, syncedToCloud: true };
+  }
+
+  return { data: nextPayload, syncedToCloud: false };
+}
+
+/**
+ * 성과 대시보드 수치를 기본 예시값으로 초기화합니다.
+ */
+export async function resetSharedResultsData(teacherSession) {
+  try {
+    localStorage.removeItem(LOCAL_RESULTS_KEY);
+  } catch {
+    // 예외 무시
+  }
+
+  const mode = await detectBackendMode();
+  if (mode === 'upstash' && teacherSession?.usernameHash) {
+    await upstashApiRequest({
+      action: 'resetResultsData',
+      teacherUsernameHash: teacherSession.usernameHash,
+    });
+    return { syncedToCloud: true };
+  }
+
+  if (mode === 'supabase' && teacherSession?.usernameHash) {
+    await supabaseRequest('site_results?id=eq.1', { method: 'DELETE' });
+    return { syncedToCloud: true };
+  }
+
+  return { syncedToCloud: false };
 }

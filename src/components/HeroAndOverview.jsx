@@ -57,8 +57,15 @@ export default function HeroAndOverview() {
         <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-indigo-500/25 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* 상단 지정학교 배지 모음 */}
-          <div className="mb-6 flex flex-wrap items-center gap-2">
+          {/* 서울문백초등학교 공식 로고 배지 + 지정학교 배지 모음 */}
+          <div className="mb-6 flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center rounded-xl bg-white px-3.5 py-1.5 shadow-md">
+              <img
+                src="/munbaek-logo.jpg"
+                alt="서울문백초등학교 로고"
+                className="h-7 w-auto object-contain sm:h-8"
+              />
+            </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200">
               <Sparkles className="h-3.5 w-3.5" />
               메이커거점센터 (2021~2025)

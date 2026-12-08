@@ -245,6 +245,65 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    // ------------------------------------------------------------------------
+    // 액션 10: 공용 운영 성과 대시보드 수치 조회 (모든 방문자 열람 가능)
+    // ------------------------------------------------------------------------
+    if (action === 'getResultsData') {
+      const raw = await redisCommand(['GET', `${KEY_PREFIX}:site_results`]);
+      return res.status(200).json({ results: safeParse(raw) });
+    }
+
+    // ------------------------------------------------------------------------
+    // 액션 11: 공용 운영 성과 대시보드 수치 저장 (인증된 교사 계정만 수정 허용)
+    // ------------------------------------------------------------------------
+    if (action === 'saveResultsData') {
+      const { teacherUsernameHash, results } = body;
+      if (!teacherUsernameHash) {
+        return res
+          .status(401)
+          .json({ error: '성과 수치를 클라우드에 반영하려면 먼저 교사 로그인을 해 주세요.' });
+      }
+      // 실제 가입된 교사 계정인지 Upstash에서 검증합니다.
+      const teacherRaw = await redisCommand([
+        'GET',
+        `${KEY_PREFIX}:teacher:${teacherUsernameHash}`,
+      ]);
+      if (!teacherRaw) {
+        return res.status(403).json({ error: '유효한 교사 계정이 아닙니다.' });
+      }
+
+      const payloadToSave = {
+        ...results,
+        isSample: false,
+        updatedAt: new Date().toISOString(),
+      };
+      await redisCommand([
+        'SET',
+        `${KEY_PREFIX}:site_results`,
+        JSON.stringify(payloadToSave),
+      ]);
+      return res.status(200).json({ results: payloadToSave });
+    }
+
+    // ------------------------------------------------------------------------
+    // 액션 12: 공용 운영 성과 수치 초기화 (인증된 교사 계정만 허용)
+    // ------------------------------------------------------------------------
+    if (action === 'resetResultsData') {
+      const { teacherUsernameHash } = body;
+      if (!teacherUsernameHash) {
+        return res.status(401).json({ error: '교사 로그인이 필요합니다.' });
+      }
+      const teacherRaw = await redisCommand([
+        'GET',
+        `${KEY_PREFIX}:teacher:${teacherUsernameHash}`,
+      ]);
+      if (!teacherRaw) {
+        return res.status(403).json({ error: '유효한 교사 계정이 아닙니다.' });
+      }
+      await redisCommand(['DEL', `${KEY_PREFIX}:site_results`]);
+      return res.status(200).json({ ok: true });
+    }
+
     return res.status(400).json({ error: `알 수 없는 요청 액션입니다: ${action}` });
   } catch (err) {
     return res.status(500).json({ error: err.message || '서버 처리 중 오류가 발생했습니다.' });
