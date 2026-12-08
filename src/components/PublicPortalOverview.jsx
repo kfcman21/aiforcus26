@@ -90,60 +90,60 @@ export default function PublicPortalOverview({ overview, loading, onRefresh }) {
         </button>
       </div>
 
-      {/* 1) 전반 요약 KPI 카드 4종 */}
+      {/* 1) 전반 요약 KPI 카드 4종 (모바일 한글 어절 줄바꿈 break-keep 최적화) */}
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-          <div className="flex items-center justify-between text-indigo-700">
-            <span className="text-xs font-bold">생성된 활동 학급</span>
-            <FolderOpen className="h-4 w-4" />
+        <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-1 text-indigo-700">
+            <span className="break-keep text-xs font-extrabold">개설 활동 학급</span>
+            <FolderOpen className="h-4 w-4 shrink-0" />
           </div>
           <p className="mt-1.5 text-2xl font-black text-slate-900">
             {stats.totalClassrooms}개
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">
-            현재 참여 열림 {stats.openClassrooms}개 · 마감{' '}
-            {Math.max(0, stats.totalClassrooms - stats.openClassrooms)}개
+          <p className="mt-0.5 break-keep text-[11px] font-semibold text-emerald-700">
+            참여 열림 {stats.openClassrooms} · 마감{' '}
+            {Math.max(0, stats.totalClassrooms - stats.openClassrooms)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
-          <div className="flex items-center justify-between text-emerald-700">
-            <span className="text-xs font-bold">누적 학생 참여(제출)</span>
-            <Users className="h-4 w-4" />
+        <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-1 text-emerald-700">
+            <span className="break-keep text-xs font-extrabold">누적 학생 제출</span>
+            <Users className="h-4 w-4 shrink-0" />
           </div>
           <p className="mt-1.5 text-2xl font-black text-slate-900">
             {stats.totalSubmissions}건
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+          <p className="mt-0.5 break-keep text-[11px] text-slate-500">
             암호화 저장 · 실명 미수집
           </p>
         </div>
 
-        <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4">
-          <div className="flex items-center justify-between text-sky-700">
-            <span className="text-xs font-bold">운영 중인 주제 종류</span>
-            <Layers className="h-4 w-4" />
+        <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-1 text-sky-700">
+            <span className="break-keep text-xs font-extrabold">운영 주제 종류</span>
+            <Layers className="h-4 w-4 shrink-0" />
           </div>
           <p className="mt-1.5 text-2xl font-black text-slate-900">
             {stats.activityCountTypes}
             <span className="text-sm font-bold text-slate-400"> / 6종</span>
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">
-            1~4단계 · 피지컬 AI · 윤리/SEL
+          <p className="mt-0.5 break-keep text-[11px] text-slate-500">
+            1~4단계 · 피지컬 AI · 윤리
           </p>
         </div>
 
-        <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
-          <div className="flex items-center justify-between text-amber-700">
-            <span className="text-xs font-bold">활용 연계 플랫폼</span>
-            <Cpu className="h-4 w-4" />
+        <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-1 text-amber-700">
+            <span className="break-keep text-xs font-extrabold">연계 AI 플랫폼</span>
+            <Cpu className="h-4 w-4 shrink-0" />
           </div>
           <p className="mt-1.5 text-2xl font-black text-slate-900">
             {stats.platformCountTypes}
             <span className="text-sm font-bold text-slate-400"> / 6종</span>
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">
-            엔트리 · robot · scibot · cpm · ponybot
+          <p className="mt-0.5 break-keep text-[11px] text-slate-500">
+            엔트리 · robot · scibot · cpm
           </p>
         </div>
       </div>
