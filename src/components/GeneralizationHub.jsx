@@ -8,7 +8,14 @@ import {
   CheckCircle2,
   Users,
   Printer,
+  Award,
+  Calendar,
+  MapPin,
+  Presentation,
+  Camera,
+  ArrowRight,
 } from 'lucide-react';
+import { VICE_PRINCIPAL_TRAINING_DATA } from '../data/projectData';
 
 /**
  * 일반화 및 활용 방안 허브 컴포넌트
@@ -188,6 +195,160 @@ export default function GeneralizationHub() {
             </p>
             <div className="mt-4 rounded-xl border border-dashed border-amber-300 bg-amber-50/70 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
               🎬 성과 공유회(11월) 전시작 5점 &amp; 수업 사례 동영상 아카이브 연계 구역
+            </div>
+          </div>
+        </div>
+
+        {/* 3) 타 시·도 확산 대표 실적: 경기도교육청미래과학교육원 교감단 선도학교 방문 연수 (총 5기) */}
+        <div
+          id="vice-principal-training"
+          className="mt-10 overflow-hidden rounded-3xl border border-indigo-200 bg-white shadow-sm"
+        >
+          {/* 상단 개요 + 현장 대표 사진 2컷 */}
+          <div className="grid items-center gap-6 bg-gradient-to-br from-indigo-50/90 via-white to-sky-50/70 p-6 sm:p-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-extrabold text-indigo-900">
+                  <Award className="h-3.5 w-3.5 text-indigo-700" />
+                  {VICE_PRINCIPAL_TRAINING_DATA.badge}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200">
+                  <Calendar className="h-3 w-3 text-indigo-600" />
+                  2026.09 ~ 11 · 총 5기 운영
+                </span>
+              </div>
+
+              <h3 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                {VICE_PRINCIPAL_TRAINING_DATA.title}
+              </h3>
+              <p className="mt-1 text-xs font-bold text-indigo-700 sm:text-sm">
+                사업명: {VICE_PRINCIPAL_TRAINING_DATA.officialProgramName}
+              </p>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                {VICE_PRINCIPAL_TRAINING_DATA.summary}
+              </p>
+
+              {/* 핵심 운영 메타 정보 */}
+              <div className="mt-4 grid gap-2 text-xs sm:grid-cols-2">
+                <div className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2">
+                  <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-600" />
+                  <div>
+                    <span className="font-extrabold text-slate-800">주관 · 운영</span>
+                    <p className="text-slate-600">
+                      {VICE_PRINCIPAL_TRAINING_DATA.hostOrg} · {VICE_PRINCIPAL_TRAINING_DATA.operatorOrg}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <div>
+                    <span className="font-extrabold text-slate-800">장소 · 강사</span>
+                    <p className="text-slate-600">
+                      {VICE_PRINCIPAL_TRAINING_DATA.venue} / {VICE_PRINCIPAL_TRAINING_DATA.instructor}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/60 px-3 py-2 sm:col-span-2">
+                  <Presentation className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-700" />
+                  <div>
+                    <span className="font-extrabold text-indigo-950">
+                      강의주제: {VICE_PRINCIPAL_TRAINING_DATA.lectureTopic}
+                    </span>
+                    <p className="text-indigo-800/90">
+                      ({VICE_PRINCIPAL_TRAINING_DATA.courseTitle})
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 우측 대표 사진 2컷 (환영 스크린 + 강의 현장) */}
+            <div className="grid gap-3 lg:col-span-5">
+              <div className="overflow-hidden rounded-2xl border border-indigo-200/80 bg-white shadow-md">
+                <img
+                  src={VICE_PRINCIPAL_TRAINING_DATA.welcomePhotoSrc}
+                  alt="경기도교육청미래과학교육원 주관 교감 대상 교원 연수 환영 스크린"
+                  loading="lazy"
+                  className="aspect-[16/9] w-full object-cover"
+                />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <img
+                  src={VICE_PRINCIPAL_TRAINING_DATA.lecturePhotoSrc}
+                  alt="서울문백초등학교 AI·융합교육 혁신 비전 교감단 특강 현장"
+                  loading="lazy"
+                  className="aspect-[16/9] w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 하단: 총 5기 운영 일정 타임라인 + 3대 확산 의의 */}
+          <div className="border-t border-slate-100 p-6 sm:p-8">
+            <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div>
+                <h4 className="text-base font-extrabold text-slate-900">
+                  선도학교 방문 연수 기수별 운영 실적 ({VICE_PRINCIPAL_TRAINING_DATA.totalSessions})
+                </h4>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  경기도 초·중등 교감단을 대상으로 9~11월 총 5차례 본교 방문 특강 및 미래공간 참관을
+                  운영했습니다.
+                </p>
+              </div>
+              <a
+                href="#gallery"
+                className="no-print inline-flex items-center gap-1.5 self-start rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-600 hover:text-white sm:self-auto"
+              >
+                <Camera className="h-3.5 w-3.5" />
+                교감단 연수 현장사진 보기
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            {/* 1~5기 일정 그리드 */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+              {VICE_PRINCIPAL_TRAINING_DATA.sessions.map((session) => (
+                <div
+                  key={session.cohort}
+                  className={`rounded-2xl border p-3.5 transition ${
+                    session.featured
+                      ? 'border-indigo-400 bg-indigo-50/80 ring-2 ring-indigo-100'
+                      : 'border-slate-200 bg-slate-50/70'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span
+                      className={`rounded-lg px-2 py-0.5 text-xs font-extrabold ${
+                        session.featured
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {session.cohort}
+                    </span>
+                    {session.featured && (
+                      <span className="text-[10px] font-extrabold text-indigo-700">
+                        📷 현장기록
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm font-extrabold text-slate-900">{session.date}</p>
+                  <p className="mt-0.5 text-xs font-semibold text-slate-500">{session.time}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* 3대 확산 의의 */}
+            <div className="mt-5 grid gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 sm:p-5 md:grid-cols-3">
+              {VICE_PRINCIPAL_TRAINING_DATA.highlights.map((item) => (
+                <div key={item.label} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <div>
+                    <p className="text-xs font-extrabold text-emerald-950">{item.label}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

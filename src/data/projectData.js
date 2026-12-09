@@ -174,8 +174,8 @@ export const OPERATION_DIAGRAM_DATA = {
     },
     {
       id: 'o-spread',
-      label: '남부 AI 중점학교 일반화 · 확산',
-      desc: '표준 운영 자료집 보급, 저비용 AI SW 모델 공유, 피지컬 AI 교구 대여 및 남부 AI 중점학교 교원학습공동체 컨설팅',
+      label: '남부 AI 중점학교 · 타 시·도 일반화 확산',
+      desc: '표준 운영 자료집 보급, 저비용 AI SW 모델 공유, 피지컬 AI 교구 대여, 남부 AI 중점학교 교원학습공동체 컨설팅 및 경기도교육청미래과학교육원 교감 대상 선도학교 방문 연수(총 5기) 운영',
     },
   ],
 };
@@ -221,6 +221,48 @@ export const PIO_MENTORING_SPECIAL_ACTIVITY = {
     {
       label: '사회정서학습(SEL) 공감·배려 실천',
       detail: '동생 옆에 무릎을 꿇고 기다려 주며 격려하는 과정을 통해 관계 기술과 따뜻한 학교 공동체 문화 확산',
+    },
+  ],
+};
+
+/**
+ * [타 시·도 일반화·확산 실적] 2026 경기도교육청미래과학교육원 교감 대상 AI·디지털 기반 교육혁신 교원 연수
+ */
+export const VICE_PRINCIPAL_TRAINING_DATA = {
+  badge: '타 시·도 교육청 확산 실적 · AI·디지털 선도학교 방문 연수',
+  title: '경기도교육청미래과학교육원 교감 대상 AI·디지털 기반 교육혁신 연수',
+  officialProgramName:
+    '2026 경기도교육청미래과학교육원 교감 대상 실행중심 AI·디지털 기반 교육혁신 교원 연수',
+  hostOrg: '경기도교육청미래과학교육원',
+  operatorOrg: '(사)한국능률협회',
+  venue: '서울문백초등학교 (미래체험실 · 몰입형 교실)',
+  instructor: '서울문백초등학교 교사 박찬규',
+  lectureTopic: '디지털 대전환과 미래 교육의 변화',
+  courseTitle: 'AI·디지털 선도학교 방문 - 디지털 기반 학교 비전 수립과 교육혁신 전략 설계',
+  totalSessions: '총 5기 (1기~5기, 회당 2시간 · 13:00~15:00)',
+  welcomePhotoSrc: '/photos/photo_20_viceprincipal_welcome.jpg',
+  lecturePhotoSrc: '/photos/photo_21_viceprincipal_lecture.jpg',
+  summary:
+    '서울문백초등학교의 AI 중점학교 운영 노하우와 미래형 교실 인프라를 타 시·도 학교 관리자들에게 확산한 대표 일반화 사례입니다. 2026년 9월부터 11월까지 총 5기에 걸쳐 경기도 교감단을 초청해 AI·융합교육 혁신 비전 특강과 공간·수업 사례를 공유했습니다.',
+  sessions: [
+    { cohort: '1기', date: '2026.09.09.(수)', time: '13:00~15:00', featured: false },
+    { cohort: '2기', date: '2026.09.30.(수)', time: '13:00~15:00', featured: false },
+    { cohort: '3기', date: '2026.10.14.(수)', time: '13:00~15:00', featured: true },
+    { cohort: '4기', date: '2026.10.28.(수)', time: '13:00~15:00', featured: false },
+    { cohort: '5기', date: '2026.11.11.(수)', time: '13:00~15:00', featured: false },
+  ],
+  highlights: [
+    {
+      label: '타 시·도 교육청으로의 모델 확산',
+      detail: '서울시교육청 AI 중점학교 우수 운영 모델을 경기도 초·중등 교감단 대상 5회 연속 선도학교 방문 연수로 확산',
+    },
+    {
+      label: '학교 비전 수립 & 미래공간 참관',
+      detail: '3면 파노라마 몰입형 교실 환영 안내와 AI·SW 미래체험실 현장 탐방, 서울문백초 AI·융합교육 혁신 비전 사례 발표 연계',
+    },
+    {
+      label: '실행중심 교육혁신 전략 설계',
+      detail: '4단계 SDGs 프로젝트, 피지컬 AI 교구 운영, 교원학습공동체 활성화 등 단위학교에 바로 적용할 수 있는 경영 전략 공유',
     },
   ],
 };

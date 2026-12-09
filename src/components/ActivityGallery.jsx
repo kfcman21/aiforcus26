@@ -15,6 +15,33 @@ import {
  */
 const ACTIVITY_PHOTOS = [
   {
+    id: 'p20',
+    category: '교감단 연수',
+    date: '2026.10.14',
+    title: '경기도교육청미래과학교육원 교감 대상 교원 연수 환영 스크린 (몰입형 교실)',
+    desc: '경기도교육청미래과학교육원 주관·(사)한국능률협회 운영 「2026 교감 대상 실행중심 AI·디지털 기반 교육혁신 교원 연수(총 5기)」 선도학교 방문 일정으로 본교 3면 파노라마 몰입형 교실에서 교감단을 맞이했습니다.',
+    src: '/photos/photo_20_viceprincipal_welcome.jpg',
+    stickerProtected: false,
+  },
+  {
+    id: 'p21',
+    category: '교감단 연수',
+    date: '2026.10.14',
+    title: '서울문백초 AI·융합교육 혁신 비전 특강 (교감단 연수 3기)',
+    desc: '박찬규 교사가 ‘디지털 대전환과 미래 교육의 변화’를 주제로 서울문백초등학교의 AI 중점학교 비전 수립 과정과 SDGs·피지컬 AI 교육혁신 전략을 경기도 교감단과 공유하는 현장입니다.',
+    src: '/photos/photo_21_viceprincipal_lecture.jpg',
+    stickerProtected: false,
+  },
+  {
+    id: 'p22',
+    category: '교감단 연수',
+    date: '2026.10.14',
+    title: 'AI·SW 미래체험실 현장 사례 공유 및 교육혁신 전략 토의',
+    desc: '경기도 초·중등 교감 선생님들이 본교 AI·SW 미래체험실 인프라와 3D·피지컬 컴퓨팅 교구 운영 사례를 살펴보며 단위학교 디지털 기반 교육혁신 방안을 함께 논의했습니다.',
+    src: '/photos/photo_22_viceprincipal_session.jpg',
+    stickerProtected: false,
+  },
+  {
     id: 'p16',
     category: '코딩 멘토링',
     date: '2026.12.08',
@@ -189,6 +216,7 @@ const ACTIVITY_PHOTOS = [
 
 const CATEGORIES = [
   '전체',
+  '교감단 연수',
   '코딩 멘토링',
   '국제교류',
   '공개수업',
@@ -238,12 +266,13 @@ export default function ActivityGallery() {
             </span>
           </div>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            생생한 AI 중점학교 수업 · 코딩 멘토링 · 로봇캠프 · 국제교류 현장
+            생생한 AI 중점학교 수업 · 교감단 연수 · 코딩 멘토링 · 국제교류 현장
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            4·2학년 삐오 코딩 멘토링, 대만 교직원 국제교류, 공개수업, AI 로봇캠프, AI 정보윤리,
-            디지털 리터러시, 헬로메이플, 교원연수까지 서울문백초등학교의 실제 운영 기록입니다.
-            사진을 클릭하면 크게 확대해 볼 수 있습니다.
+            경기도교육청 교감단 선도학교 방문 연수(총 5기), 4·2학년 삐오 코딩 멘토링, 대만 교직원
+            국제교류, 공개수업, AI 로봇캠프, AI 정보윤리, 디지털 리터러시, 헬로메이플, 교내
+            교원연수까지 서울문백초등학교의 실제 운영 기록입니다. 사진을 클릭하면 크게 확대해 볼 수
+            있습니다.
           </p>
         </div>
       </div>
