@@ -15,6 +15,42 @@ import {
  */
 const ACTIVITY_PHOTOS = [
   {
+    id: 'p16',
+    category: '코딩 멘토링',
+    date: '2026.12.08',
+    title: "4·2학년 '삐오' 코딩 멘토링 — 4학년 꼬마 선생님의 명령어 설명",
+    desc: "4학년 멘토 학생이 전자칠판 앞에서 언플러그드 코딩 로봇 '삐오(Pio)'의 '앞으로 가기' 버튼 명령어와 미션 해결 방법을 2학년 동생들에게 직접 설명하는 모습입니다.",
+    src: '/photos/photo_16_mentoring_1.jpg',
+    stickerProtected: true,
+  },
+  {
+    id: 'p17',
+    category: '코딩 멘토링',
+    date: '2026.12.08',
+    title: "나눔과 배움이 자라는 4·2학년 '삐오' 1:1 코딩 멘토링 현장",
+    desc: '4학년 선배 멘토와 2학년 후배 멘티가 1:1 짝을 이루어 삐오 로봇과 활동판 위에서 순차·방향 코딩 미션을 함께 해결하며 배움을 나누는 교실 현장입니다.',
+    src: '/photos/photo_17_mentoring_2.jpg',
+    stickerProtected: true,
+  },
+  {
+    id: 'p18',
+    category: '코딩 멘토링',
+    date: '2026.12.08',
+    title: "삐오(Pio) '길을 찾고 코딩해 보세요' 맞춤형 협력 코칭",
+    desc: '4학년 멘토들이 2학년 동생들의 속도에 맞춰 로봇 버튼을 함께 눌러보고 경로를 수정(디버깅)하며 친절하게 코딩 원리를 안내하는 모습입니다.',
+    src: '/photos/photo_18_mentoring_3.jpg',
+    stickerProtected: true,
+  },
+  {
+    id: 'p19',
+    category: '코딩 멘토링',
+    date: '2026.12.08',
+    title: "눈높이를 맞춘 따뜻한 '운동장 한 바퀴' 삐오 코딩 멘토링",
+    desc: '4학년 선배가 2학년 동생 책상 옆에 무릎을 꿇고 눈높이를 맞추며 삐오 로봇의 이동 경로를 함께 설계하는 공감과 배려(SEL)의 현장입니다.',
+    src: '/photos/photo_19_mentoring_4.jpg',
+    stickerProtected: true,
+  },
+  {
     id: 'p1',
     category: '공개수업',
     date: '2026.05.22',
@@ -153,6 +189,7 @@ const ACTIVITY_PHOTOS = [
 
 const CATEGORIES = [
   '전체',
+  '코딩 멘토링',
   '국제교류',
   '공개수업',
   '로봇캠프',
@@ -201,11 +238,12 @@ export default function ActivityGallery() {
             </span>
           </div>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            생생한 AI 중점학교 수업 · 로봇캠프 · 국제교류 현장
+            생생한 AI 중점학교 수업 · 코딩 멘토링 · 로봇캠프 · 국제교류 현장
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            대만 교직원 국제교류, 공개수업, AI 로봇캠프, AI 정보윤리, 디지털 리터러시, 헬로메이플,
-            교원연수까지 서울문백초등학교의 실제 운영 기록입니다. 사진을 클릭하면 크게 확대해 볼 수 있습니다.
+            4·2학년 삐오 코딩 멘토링, 대만 교직원 국제교류, 공개수업, AI 로봇캠프, AI 정보윤리,
+            디지털 리터러시, 헬로메이플, 교원연수까지 서울문백초등학교의 실제 운영 기록입니다.
+            사진을 클릭하면 크게 확대해 볼 수 있습니다.
           </p>
         </div>
       </div>

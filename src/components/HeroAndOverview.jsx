@@ -11,12 +11,16 @@ import {
   Target,
   Lightbulb,
   Info,
+  HeartHandshake,
+  Camera,
+  Calendar,
 } from 'lucide-react';
 import {
   HERO_METRICS,
   BACKGROUND_PILLARS,
   OVERVIEW_ITEMS,
   OPERATION_DIAGRAM_DATA,
+  PIO_MENTORING_SPECIAL_ACTIVITY,
 } from '../data/projectData';
 
 /**
@@ -380,6 +384,104 @@ export default function HeroAndOverview() {
               <div>
                 <p className="text-sm font-extrabold text-emerald-300">{selectedNode.label}</p>
                 <p className="mt-1 text-sm leading-relaxed text-slate-200">{selectedNode.desc}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* =========================================================
+              5. AI 중점학교 특색 추가 활동: 4·2학년 '삐오' 코딩 멘토링
+             ========================================================= */}
+          <div
+            id="special-mentoring"
+            className="mt-10 overflow-hidden rounded-3xl border border-amber-200 bg-white shadow-sm"
+          >
+            {/* 상단 헤더 + 공식 타이틀 배너 */}
+            <div className="grid items-center gap-6 bg-gradient-to-br from-amber-50/90 via-white to-sky-50/70 p-6 sm:p-8 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900">
+                    <HeartHandshake className="h-3.5 w-3.5 text-amber-700" />
+                    {PIO_MENTORING_SPECIAL_ACTIVITY.badge}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-600 shadow-sm ring-1 ring-slate-200">
+                    <Calendar className="h-3 w-3 text-indigo-600" />
+                    {PIO_MENTORING_SPECIAL_ACTIVITY.date}
+                  </span>
+                </div>
+
+                <h3 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                  {PIO_MENTORING_SPECIAL_ACTIVITY.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  {PIO_MENTORING_SPECIAL_ACTIVITY.summary}
+                </p>
+
+                {/* 핵심 운영 정보 태그 */}
+                <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+                  <span className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-indigo-800">
+                    👥 대상: {PIO_MENTORING_SPECIAL_ACTIVITY.target}
+                  </span>
+                  <span className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-emerald-800">
+                    🤖 교구: {PIO_MENTORING_SPECIAL_ACTIVITY.tool}
+                  </span>
+                </div>
+              </div>
+
+              {/* 대표 배너 이미지 */}
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-2xl border border-amber-200/80 bg-white shadow-md">
+                  <img
+                    src={PIO_MENTORING_SPECIAL_ACTIVITY.bannerSrc}
+                    alt={PIO_MENTORING_SPECIAL_ACTIVITY.title}
+                    loading="lazy"
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 중단: 3단계 멘토링 운영 흐름 */}
+            <div className="border-t border-slate-100 p-6 sm:p-8">
+              <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <h4 className="text-base font-extrabold text-slate-900">
+                  특색 추가 활동 운영 과정 (3단계 나눔·배움 멘토링)
+                </h4>
+                <a
+                  href="#gallery"
+                  className="no-print inline-flex items-center gap-1.5 self-start rounded-xl bg-indigo-50 px-3.5 py-2 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-600 hover:text-white sm:self-auto"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  삐오 코딩 멘토링 현장사진 보기
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {PIO_MENTORING_SPECIAL_ACTIVITY.phases.map((phase) => (
+                  <div
+                    key={phase.step}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-amber-300 hover:bg-amber-50/30"
+                  >
+                    <span className="inline-block rounded-lg bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-900">
+                      {phase.step}
+                    </span>
+                    <h5 className="mt-2.5 text-sm font-extrabold text-slate-900">{phase.title}</h5>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{phase.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* 하단: 교육적 의의 및 기대 효과 3가지 */}
+              <div className="mt-5 grid gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 sm:p-5 md:grid-cols-3">
+                {PIO_MENTORING_SPECIAL_ACTIVITY.highlights.map((item) => (
+                  <div key={item.label} className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <div>
+                      <p className="text-xs font-extrabold text-emerald-950">{item.label}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.detail}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
